@@ -2,6 +2,18 @@ class AppConstants {
   AppConstants._();
 
   static const String dbAssetPath = 'assets/db/database_sm64coopdx.json';
+
+  /// Current-only catalogue published by sm64cdpy on Cloudflare R2.
+  ///
+  /// The manifest is small and points to an immutable catalogue JSON by
+  /// URL, size and SHA-256. The legacy GitHub JSON remains the fallback so
+  /// this app keeps working while the R2 generation is rolled out.
+  static const String currentCatalogManifestUrl =
+      'https://mods-cdn.sm64cdpy.org/catalog-kotlin/v1/latest.json';
+  static const String legacyCatalogRemoteUrl =
+      'https://raw.githubusercontent.com/retired64/sm64cdpy.releases/main/db/database_sm64coopdx.json';
+  static const String currentCatalogPolicy = 'current-mods-v1';
+
   static const String vipModsAssetPath = 'assets/db/vip.json';
   static const String dynosAssetPath = 'assets/db/dynos.json';
   static const String touchControlsAssetPath = 'assets/db/touch_controls.json';

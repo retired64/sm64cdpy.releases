@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../domain/entities/install_identity.dart';
 import 'mod_installer.dart';
 
@@ -380,6 +382,8 @@ class BackgroundInstallService {
     String? notificationTitle,
     String installDestination = 'mods',
     InstallIdentity? identity,
+    String? sha256,
+    int? sizeBytes,
   }) async {
     final installer = ModInstaller();
 
@@ -393,6 +397,8 @@ class BackgroundInstallService {
         notificationTitle: notificationTitle,
         installDestination: installDestination,
         identity: identity,
+        sha256: sha256,
+        sizeBytes: sizeBytes,
       );
 
       if (chainResult == null) return null;

@@ -125,6 +125,8 @@ class OverlayBridge {
     final operationName = data['operationName'] as String?;
     final versionLabel = data['versionLabel'] as String?;
     final mirrorUrl = data['mirrorUrl'] as String?;
+    final sha256 = data['sha256'] as String?;
+    final sizeBytes = (data['sizeBytes'] as num?)?.toInt();
     final destination = data['installDestination'] as String? ?? 'mods';
     if (url == null || modTitle == null) return;
 
@@ -175,6 +177,8 @@ class OverlayBridge {
               ? modTitle
               : '$modTitle · $versionLabel',
           installDestination: destination,
+          sha256: sha256,
+          sizeBytes: sizeBytes,
         );
     if (chain == null) {
       _sendError(modTitle, 'start_failed', identity: identity);

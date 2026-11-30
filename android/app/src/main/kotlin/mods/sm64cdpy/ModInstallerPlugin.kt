@@ -961,6 +961,13 @@ class ModInstallerPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
         val displayTitle = call.argument<String>("displayTitle") ?: requestedModName
         val notificationTitle = call.argument<String>("notificationTitle") ?: displayTitle
         val fileName = call.argument<String>("fileName")
+        val expectedSha256 = call.argument<String>("sha256")
+            ?.trim()
+            ?.lowercase()
+            ?.takeIf { it.matches(Regex("[0-9a-f]{64}")) }
+        val expectedSize = call.argument<Number>("sizeBytes")
+            ?.toLong()
+            ?.takeIf { it > 0L }
 
         if (url == null || requestedModName == null || fileName == null) {
             result.error("INVALID_ARGS", "url, modName and fileName are required", null)
@@ -989,6 +996,14 @@ class ModInstallerPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
                 ModDownloadWorker.KEY_DISPLAY_TITLE to displayTitle,
                 ModDownloadWorker.KEY_FILE_NAME to fileName,
                 ModDownloadWorker.KEY_INSTALL_DESTINATION to destination,
+                *buildList<Pair<String, Any?>> {
+                    if (expectedSha256 != null) {
+                        add(ModDownloadWorker.KEY_SHA256 to expectedSha256)
+                    }
+                    if (expectedSize != null) {
+                        add(ModDownloadWorker.KEY_SIZE_BYTES to expectedSize)
+                    }
+                }.toTypedArray(),
                 *(identityMetadata?.toWorkDataPairs() ?: emptyArray())
             ))
             // Antes no había Constraints: sin internet, el Worker arrancaba

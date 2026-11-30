@@ -15,6 +15,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 class ModDownloadWorker(
     context: Context,
@@ -28,6 +29,8 @@ class ModDownloadWorker(
         const val KEY_DISPLAY_TITLE = "displayTitle"
         const val KEY_FILE_NAME = "fileName"
         const val KEY_INSTALL_DESTINATION = "installDestination"
+        const val KEY_SHA256 = "sha256"
+        const val KEY_SIZE_BYTES = "sizeBytes"
         const val DOWNLOAD_CHANNEL_ID = "mod_download_channel"
         const val PROGRESS = "progress"
         const val OUTPUT_ZIP_PATH = "zipPath"
@@ -80,6 +83,11 @@ class ModDownloadWorker(
             ?: inputData.getString(KEY_MOD_NAME)
             ?: return Result.failure()
         val fileName = inputData.getString(KEY_FILE_NAME) ?: return Result.failure()
+        val expectedSha256 = inputData.getString(KEY_SHA256)
+            ?.trim()
+            ?.lowercase()
+            ?.takeIf { it.matches(Regex("[0-9a-f]{64}")) }
+        val expectedSize = inputData.getLong(KEY_SIZE_BYTES, 0L).takeIf { it > 0L }
 
         // Cada Worker descarga en su propio directorio. Dos assets llamados
         // "mod.zip" ya no pueden truncarse mutuamente al correr en paralelo.
@@ -106,7 +114,12 @@ class ModDownloadWorker(
             for ((sourceIndex, source) in sources.withIndex()) {
                 try {
                     downloadFile(source, outputFile, modName)
-                    validateDownloadedFile(outputFile, fileName)
+                    validateDownloadedFile(
+                        outputFile,
+                        fileName,
+                        expectedSha256,
+                        expectedSize,
+                    )
                     usedSource = source
                     usedSourceIndex = sourceIndex
                     break
@@ -260,9 +273,29 @@ class ModDownloadWorker(
     }
 
     /** Cheap format check so an HTML/error page can fall through to R2. */
-    private fun validateDownloadedFile(file: File, fileName: String) {
+    private fun validateDownloadedFile(
+        file: File,
+        fileName: String,
+        expectedSha256: String?,
+        expectedSize: Long?,
+    ) {
         if (!file.isFile || file.length() <= 0L) {
             throw PermanentDownloadError("The server returned an empty file")
+        }
+        if (expectedSha256 != null &&
+            expectedSize != null &&
+            file.length() != expectedSize
+        ) {
+            throw PermanentDownloadError(
+                "Downloaded size ${file.length()} does not match $expectedSize"
+            )
+        }
+        if (expectedSha256 != null &&
+            sha256(file) != expectedSha256
+        ) {
+            throw PermanentDownloadError(
+                "Downloaded SHA-256 does not match the catalogue"
+            )
         }
         val extension = fileName.substringAfterLast('.', "").lowercase()
         val header = file.inputStream().use { stream ->
@@ -285,6 +318,19 @@ class ModDownloadWorker(
         if (!valid) {
             throw PermanentDownloadError("The server returned invalid .$extension content")
         }
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { stream ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val read = stream.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
     }
 
     override suspend fun getForegroundInfo(): ForegroundInfo {
