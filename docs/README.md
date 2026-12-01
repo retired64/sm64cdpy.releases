@@ -1,6 +1,6 @@
 # Documentación de SM64CDPY
 
-Este directorio es el punto de entrada técnico del proyecto. `1.9.2+30` es la
+Este directorio es el punto de entrada técnico del proyecto. `1.9.3+31` es la
 candidata actual en `main`; `1.9.1+29` es la última versión publicada. Otros
 documentos conservan su fecha y alcance de revisión explícitos.
 
