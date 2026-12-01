@@ -143,4 +143,73 @@ void main() {
       );
     }
   });
+
+  test('accepts the current-only R2 catalogue contract', () {
+    final catalog = <String, dynamic>{
+      'schema_version': 1,
+      'selection_policy': 'current-mods-v1',
+      'catalog_id': 'sha256:${List<String>.filled(64, 'a').join()}',
+      'generated_at': '2026-11-30T00:00:00+00:00',
+      'mod_count': 1,
+      'mods': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 1,
+          'name': 'Current mod',
+          'version': 'v2',
+          'versions': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'version_id': 'source:1',
+              'version': 'v2',
+              'release_date': '2026-11-30',
+              'files': <Map<String, dynamic>>[
+                <String, dynamic>{
+                  'file_id': 'source:1',
+                  'filename': 'current.zip',
+                  'source_filename': 'Current original.zip',
+                  'url':
+                      'https://mods-cdn.sm64cdpy.org/mods/1/current-v1-abc/artifact-sha256-${List<String>.filled(64, 'b').join()}/current.zip',
+                  'size_bytes': 2048,
+                  'sha256': List<String>.filled(64, 'b').join(),
+                  'display_name': 'Current package',
+                  'role': 'primary',
+                  'recommended': true,
+                  'requires_primary': false,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    expect(() => validateModDatabaseForTesting(catalog), returnsNormally);
+  });
+
+  test('rejects current-only catalogues with multiple versions', () {
+    final catalog = <String, dynamic>{
+      'schema_version': 1,
+      'selection_policy': 'current-mods-v1',
+      'catalog_id': 'sha256:${List<String>.filled(64, 'c').join()}',
+      'mod_count': 1,
+      'mods': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 1,
+          'name': 'Current mod',
+          'versions': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'version_id': 'one',
+              'files': <Map<String, dynamic>>[],
+            },
+            <String, dynamic>{
+              'version_id': 'two',
+              'files': <Map<String, dynamic>>[],
+            },
+          ],
+        },
+      ],
+    };
+    expect(
+      () => validateModDatabaseForTesting(catalog),
+      throwsA(isA<FormatException>()),
+    );
+  });
 }

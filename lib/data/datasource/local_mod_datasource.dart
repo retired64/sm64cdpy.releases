@@ -1,13 +1,14 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../services/current_catalog_remote.dart';
 import '../models/mod_model.dart';
 import 'remote_json_datasource.dart';
 
 class LocalModDatasource {
   final RemoteJsonDatasource<ModModel> _impl = RemoteJsonDatasource<ModModel>(
-    remoteUrl:
-        'https://raw.githubusercontent.com/retired64/sm64cdpy.releases/main/db/database_sm64coopdx.json',
+    remoteUrl: AppConstants.legacyCatalogRemoteUrl,
+    remoteBodyLoader: CurrentCatalogRemote.fetch,
     assetPath: AppConstants.dbAssetPath,
     localFileName: 'database_sm64coopdx.json',
     jsonKey: 'mods',
@@ -27,14 +28,20 @@ class LocalModDatasource {
 
 void _validateModDatabase(Map<String, dynamic> decoded) {
   final schemaVersion = (decoded['schema_version'] as num?)?.toInt() ?? 1;
+  final selectionPolicy = decoded['selection_policy']?.toString();
+  final currentV1 = selectionPolicy == AppConstants.currentCatalogPolicy;
+  if (selectionPolicy != null && selectionPolicy.isNotEmpty && !currentV1) {
+    throw const FormatException('Unsupported catalogue policy');
+  }
   if (schemaVersion >= 2 && decoded['catalog_status'] != 'complete') {
     throw const FormatException('Catalog generation is incomplete');
   }
-  if (schemaVersion >= 2 &&
-      !RegExp(
-        r'^sha256:[0-9a-f]{64}$',
-      ).hasMatch(decoded['catalog_id']?.toString() ?? '')) {
+  if ((schemaVersion >= 2 || currentV1) &&
+      !_catalogIdPattern.hasMatch(decoded['catalog_id']?.toString() ?? '')) {
     throw const FormatException('Invalid catalog identity');
+  }
+  if (currentV1 && schemaVersion != 1) {
+    throw const FormatException('Unsupported current catalogue schema');
   }
   final translationMetadata = decoded['translation_metadata'];
   if (translationMetadata != null) {
@@ -52,6 +59,11 @@ void _validateModDatabase(Map<String, dynamic> decoded) {
     throw const FormatException('mods must be a list or object');
   }
   final values = mods is List ? mods : mods.values.toList(growable: false);
+  final declaredCount = decoded['mod_count'];
+  if (currentV1 &&
+      (declaredCount is! num || declaredCount.toInt() != values.length)) {
+    throw const FormatException('Invalid mod count');
+  }
   final ids = <String>{};
   for (final value in values) {
     if (value is! Map) throw const FormatException('Invalid mod entry');
@@ -75,20 +87,25 @@ void _validateModDatabase(Map<String, dynamic> decoded) {
     }
     final descriptionHash = value['description_source_hash'];
     if (descriptionHash != null &&
-        !RegExp(
-          r'^sha256:[0-9a-f]{64}$',
-        ).hasMatch(descriptionHash.toString())) {
+        !RegExp(r'^sha256:[0-9a-f]{64}$')
+            .hasMatch(descriptionHash.toString())) {
       throw const FormatException('Invalid description source identity');
     }
     final versions = value['versions'];
     if (versions != null && versions is! List) {
       throw const FormatException('versions must be a list');
     }
+    if (currentV1 && (versions is! List || versions.length != 1)) {
+      throw const FormatException(
+        'Current catalogues require exactly one version per mod',
+      );
+    }
     final versionIds = <String>{};
     for (final version in versions as List? ?? const <dynamic>[]) {
       if (version is! Map) throw const FormatException('Invalid version');
-      if (schemaVersion >= 2 &&
-          !versionIds.add(version['version_id']?.toString().trim() ?? '')) {
+      final versionId = version['version_id']?.toString().trim() ?? '';
+      if ((currentV1 || schemaVersion >= 2) &&
+          (versionId.isEmpty || !versionIds.add(versionId))) {
         throw const FormatException('Missing or duplicate version identity');
       }
       final files = version['files'];
@@ -98,17 +115,27 @@ void _validateModDatabase(Map<String, dynamic> decoded) {
       if (version['resolved'] == true && (files is! List || files.isEmpty)) {
         throw const FormatException('Resolved version has no files');
       }
+      if (currentV1 && (files is! List || files.isEmpty)) {
+        throw const FormatException('Current version has no files');
+      }
       final fileIds = <String>{};
       var explicitRecommended = 0;
       var hasSemanticMetadata = false;
       for (final file in files as List? ?? const <dynamic>[]) {
-        if (file is! Map ||
-            (file['download_url']?.toString().trim().isEmpty ?? true)) {
+        if (file is! Map) {
           throw const FormatException('Invalid downloadable file');
         }
-        if (schemaVersion >= 2 &&
-            !fileIds.add(file['file_id']?.toString().trim() ?? '')) {
+        final fileUrl = _fileDownloadUrl(file);
+        if (fileUrl.isEmpty) {
+          throw const FormatException('Invalid downloadable file');
+        }
+        final fileId = file['file_id']?.toString().trim() ?? '';
+        if ((currentV1 || schemaVersion >= 2) &&
+            (fileId.isEmpty || !fileIds.add(fileId))) {
           throw const FormatException('Missing or duplicate file identity');
+        }
+        if (currentV1) {
+          _validateCurrentFile(file, fileUrl);
         }
         final role = file['role'];
         final recommended = file['recommended'];
@@ -144,6 +171,39 @@ void _validateModDatabase(Map<String, dynamic> decoded) {
         );
       }
     }
+  }
+}
+
+final RegExp _catalogIdPattern = RegExp(r'^sha256:[0-9a-f]{64}$');
+final RegExp _sha256Pattern = RegExp(r'^[0-9a-f]{64}$');
+
+String _fileDownloadUrl(Map file) {
+  final value = file['download_url'] ?? file['url'];
+  return value?.toString().trim() ?? '';
+}
+
+void _validateCurrentFile(Map file, String fileUrl) {
+  final uri = Uri.tryParse(fileUrl);
+  if (uri == null ||
+      uri.scheme != 'https' ||
+      uri.host != 'mods-cdn.sm64cdpy.org' ||
+      (uri.hasPort && uri.port != 443) ||
+      uri.userInfo.isNotEmpty ||
+      uri.hasQuery ||
+      uri.hasFragment ||
+      !uri.path.startsWith('/mods/') ||
+      !uri.path.contains('/current-v1-')) {
+    throw const FormatException(
+      'Current artefacts must use the managed R2 location',
+    );
+  }
+  final size = file['size_bytes'];
+  if (size is! num || size <= 0 || size.toInt() != size) {
+    throw const FormatException('Invalid current artefact size');
+  }
+  final hash = file['sha256']?.toString().trim().toLowerCase() ?? '';
+  if (!_sha256Pattern.hasMatch(hash)) {
+    throw const FormatException('Invalid current artefact hash');
   }
 }
 

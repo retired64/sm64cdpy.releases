@@ -135,6 +135,7 @@ class ModFileEntity {
     required this.id,
     required this.filename,
     required this.downloadUrl,
+    this.sourceFilename = '',
     this.sourceUrl = '',
     this.resolutionSource = '',
     this.displayName = '',
@@ -156,6 +157,9 @@ class ModFileEntity {
 
   final String id;
   final String filename;
+
+  /// Original provider filename when the managed R2 name differs.
+  final String sourceFilename;
   final String downloadUrl;
   final String sourceUrl;
   final String resolutionSource;

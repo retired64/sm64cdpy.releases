@@ -1,4 +1,5 @@
 import '../domain/entities/installation_library_sync.dart';
+
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
@@ -120,9 +121,8 @@ class _OverlayPanelState extends ConsumerState<OverlayPanel>
                 final filename = candidate.filename.trim().isEmpty
                     ? pathSegments.isNotEmpty
                           ? pathSegments.last
-                          : AppLocalizations.of(
-                              context,
-                            ).overlayFileFallback(index + 1)
+                          : AppLocalizations.of(context)
+                                .overlayFileFallback(index + 1)
                     : candidate.filename;
                 return ListTile(
                   dense: true,
@@ -162,6 +162,10 @@ class _OverlayPanelState extends ConsumerState<OverlayPanel>
       'url': option.url,
       if (option.availableMirrorUrl != null)
         'mirrorUrl': option.availableMirrorUrl,
+      if (option.sha256 != null && option.sha256!.trim().isNotEmpty)
+        'sha256': option.sha256,
+      if (option.sizeBytes != null && option.sizeBytes! > 0)
+        'sizeBytes': option.sizeBytes,
       'modTitle': title,
       'versionLabel': option.versionLabel,
       'operationName': operationName,
@@ -469,9 +473,9 @@ class _OverlayPanelState extends ConsumerState<OverlayPanel>
         )
         .toList(growable: false);
     candidates.sort(
-      (left, right) => _actionPriority(
-        left.primaryAction,
-      ).compareTo(_actionPriority(right.primaryAction)),
+      (left, right) =>
+          _actionPriority(left.primaryAction)
+              .compareTo(_actionPriority(right.primaryAction)),
     );
     return candidates.first;
   }

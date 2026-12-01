@@ -5,17 +5,25 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
-typedef JsonParser<T> =
-    List<T> Function(
-      String raw,
-      String jsonKey,
-      T Function(String id, Map<String, dynamic> json) fromJson,
-    );
+import '../../services/catalog_fetch_exception.dart';
 
-typedef FetchInfoFn =
-    FetchInfo Function(Map<String, dynamic> decoded, String jsonKey);
+typedef JsonParser<T> = List<T> Function(
+  String raw,
+  String jsonKey,
+  T Function(String id, Map<String, dynamic> json) fromJson,
+);
+
+typedef FetchInfoFn = FetchInfo Function(
+  Map<String, dynamic> decoded,
+  String jsonKey,
+);
 
 typedef JsonValidator = void Function(Map<String, dynamic> decoded);
+
+/// Optional two-step remote resolver (for example an R2 manifest plus its
+/// immutable JSON resource). When present it replaces the single GET to
+/// [RemoteJsonDatasource.remoteUrl].
+typedef RemoteBodyLoader = Future<String> Function();
 
 class FetchInfo {
   final int modCount;
@@ -36,9 +44,9 @@ FetchInfo flexibleFetchInfo(Map<String, dynamic> decoded, String jsonKey) {
       : (modsData as Map<String, dynamic>).length;
   final generatedAtRaw = decoded['generated_at'];
   final generatedAt = generatedAtRaw is int
-      ? DateTime.fromMillisecondsSinceEpoch(
-          generatedAtRaw * 1000,
-        ).toUtc().toIso8601String()
+      ? DateTime.fromMillisecondsSinceEpoch(generatedAtRaw * 1000)
+            .toUtc()
+            .toIso8601String()
       : generatedAtRaw as String? ?? '';
   return FetchInfo(modCount: count, generatedAt: generatedAt);
 }
@@ -90,11 +98,13 @@ class RemoteJsonDatasource<T> {
     required this.parseJson,
     required this.getFetchInfo,
     this.validateJson,
+    this.remoteBodyLoader,
     this.supportedSchemaVersions = const <int>{1, 2},
     this.minimumRelativeItemCount,
   });
 
   final String remoteUrl;
+  final RemoteBodyLoader? remoteBodyLoader;
   final String assetPath;
   final String localFileName;
   final String jsonKey;
@@ -138,17 +148,9 @@ class RemoteJsonDatasource<T> {
 
   Future<FetchResult> fetchRemote() async {
     try {
-      final response = await http
-          .get(Uri.parse(remoteUrl))
-          .timeout(const Duration(seconds: 30));
-
-      if (response.statusCode != 200) {
-        return FetchResult.error(
-          'Server returned ${response.statusCode}. Try again later.',
-        );
-      }
-
-      final body = utf8.decode(response.bodyBytes);
+      final body = remoteBodyLoader != null
+          ? await remoteBodyLoader!()
+          : await _fetchLegacyBody();
       final decoded = json.decode(body) as Map<String, dynamic>;
 
       if (!decoded.containsKey(jsonKey)) {
@@ -196,6 +198,8 @@ class RemoteJsonDatasource<T> {
         modCount: info.modCount,
         generatedAt: info.generatedAt,
       );
+    } on CatalogFetchException catch (error) {
+      return FetchResult.error(error.message);
     } on SocketException {
       return const FetchResult.error(
         'No internet connection. Check your network and try again.',
@@ -209,6 +213,18 @@ class RemoteJsonDatasource<T> {
     } catch (e) {
       return FetchResult.error('Unexpected error: $e');
     }
+  }
+
+  Future<String> _fetchLegacyBody() async {
+    final response = await http
+        .get(Uri.parse(remoteUrl))
+        .timeout(const Duration(seconds: 30));
+    if (response.statusCode != 200) {
+      throw CatalogFetchException(
+        'Server returned ${response.statusCode}. Try again later.',
+      );
+    }
+    return utf8.decode(response.bodyBytes);
   }
 
   void invalidateCache() => _cache = null;

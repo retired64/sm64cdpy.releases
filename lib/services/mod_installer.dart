@@ -190,6 +190,8 @@ class ModInstaller {
     String? notificationTitle,
     String installDestination = 'mods',
     InstallIdentity? identity,
+    String? sha256,
+    int? sizeBytes,
   }) async {
     try {
       final result = await _channel.invokeMethod<Map>('downloadAndInstallMod', {
@@ -201,6 +203,8 @@ class ModInstaller {
         'notificationTitle': notificationTitle ?? displayTitle ?? modName,
         'installDestination': installDestination,
         if (identity != null) ...identity.toMap(),
+        if (sha256 != null && sha256.trim().isNotEmpty) 'sha256': sha256.trim(),
+        if (sizeBytes != null && sizeBytes > 0) 'sizeBytes': sizeBytes,
       });
       if (result == null) return null;
       return ModChainResult(

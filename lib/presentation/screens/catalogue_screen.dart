@@ -92,6 +92,9 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
         backgroundColor: retro.accent,
         displacement: 80,
         onRefresh: () async {
+          // Try the accepted remote generation before re-reading the local
+          // snapshot. A failed refresh keeps the last known-good copy.
+          await ref.read(localDatasourceProvider).fetchRemote();
           ref.read(localDatasourceProvider).invalidateCache();
           ref.invalidate(allModsProvider);
         },

@@ -156,8 +156,9 @@ class ModModel {
           final files = v['files'];
           if (files is List) {
             for (final f in files) {
-              if (f is Map<String, dynamic> && f['download_url'] != null) {
-                urls.add(f['download_url'].toString());
+              if (f is Map<String, dynamic>) {
+                final url = _downloadUrl(f);
+                if (url.isNotEmpty) urls.add(url);
               }
             }
           }
@@ -194,33 +195,61 @@ class ModModel {
       final pageUrl = v['version_page_url'] as String? ?? '';
       final version = v['version'] as String? ?? '';
       final releaseDate = v['release_date'] as String? ?? '';
+      final files = _extractFiles(v['files']);
+      ModFileModel? primary;
+      for (final file in files) {
+        if (file.recommended == true) {
+          primary = file;
+          break;
+        }
+      }
+      primary ??= files.isEmpty ? null : files.first;
+      final primaryUrl =
+          v['download_url'] as String? ?? primary?.downloadUrl ?? '';
+      final primaryFilename =
+          v['filename'] as String? ?? primary?.filename ?? '';
       return ModVersionModel(
         id: _versionId(v['version_id'], pageUrl, version, releaseDate),
         version: version,
         releaseDate: releaseDate,
         downloads: _intValue(v['downloads']),
-        files: _extractFiles(v['files']),
+        files: files,
         rating: _doubleValue(v['rating']),
         ratingCount: _intValue(v['rating_count']),
         pageUrl: pageUrl,
-        primaryDownloadUrl: v['download_url'] as String? ?? '',
-        primaryFilename: v['filename'] as String? ?? '',
+        primaryDownloadUrl: primaryUrl,
+        primaryFilename: primaryFilename,
         resolutionSource: v['resolution_source'] as String? ?? '',
-        isResolved: v['resolved'] == true || v['resolved'] == 1,
+        isResolved:
+            v['resolved'] == true || v['resolved'] == 1 || files.isNotEmpty,
         folderUrl: v['folder_url'] as String? ?? '',
         failureReason: v['reason'] as String? ?? '',
       );
     }).toList();
   }
 
+  /// New current-only catalogues publish the managed URL as `url`; legacy
+  /// catalogues use `download_url`. Keep one read path for both.
+  static String _downloadUrl(Map<String, dynamic> file) {
+    final value = file['download_url'] ?? file['url'];
+    return value?.toString().trim() ?? '';
+  }
+
+  static String _filename(Map<String, dynamic> file) {
+    final managed = file['filename']?.toString().trim() ?? '';
+    if (managed.isNotEmpty) return managed;
+    return file['source_filename']?.toString().trim() ?? '';
+  }
+
   static List<ModFileModel> _extractFiles(dynamic value) {
     if (value is! List) return [];
     return value.whereType<Map<String, dynamic>>().map((f) {
-      final filename = f['filename'] as String? ?? '';
-      final url = f['download_url'] as String? ?? '';
+      final filename = _filename(f);
+      final url = _downloadUrl(f);
       return ModFileModel(
         id: _fileId(f['file_id'], f['source_url'], url, filename),
         filename: filename,
+        sourceFilename: f['source_filename']?.toString() ?? '',
         downloadUrl: url,
         sourceUrl: f['source_url'] as String? ?? '',
         resolutionSource: f['resolution_source'] as String? ?? '',
@@ -254,9 +283,9 @@ class ModModel {
   static double? _doubleValue(dynamic value) {
     if (value is num) return value.toDouble();
     return double.tryParse(
-      RegExp(
-            r'-?\d+(?:\.\d+)?',
-          ).firstMatch(value?.toString() ?? '')?.group(0) ??
+      RegExp(r'-?\d+(?:\.\d+)?')
+              .firstMatch(value?.toString() ?? '')
+              ?.group(0) ??
           '',
     );
   }
@@ -429,6 +458,7 @@ class ModFileModel {
     required this.id,
     required this.filename,
     required this.downloadUrl,
+    this.sourceFilename = '',
     this.sourceUrl = '',
     this.resolutionSource = '',
     this.displayName = '',
@@ -450,6 +480,9 @@ class ModFileModel {
 
   final String id;
   final String filename;
+
+  /// Original provider filename when the managed R2 name differs.
+  final String sourceFilename;
   final String downloadUrl;
   final String sourceUrl;
   final String resolutionSource;
@@ -472,6 +505,7 @@ class ModFileModel {
   ModFileEntity toEntity() => ModFileEntity(
     id: id,
     filename: filename,
+    sourceFilename: sourceFilename,
     downloadUrl: downloadUrl,
     sourceUrl: sourceUrl,
     resolutionSource: resolutionSource,

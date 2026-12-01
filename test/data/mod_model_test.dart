@@ -247,14 +247,56 @@ void main() {
       ],
     }).toEntity();
 
-    final before = resolveLatestDownloadableVersion(
-      oldModel.versions,
-    )!.files.single;
+    final before = resolveLatestDownloadableVersion(oldModel.versions)!
+        .files
+        .single;
     final after = resolveLatestDownloadableVersion(
       refreshedModel.versions.skip(1).toList(growable: false),
     )!.files.single;
 
     expect(after.operationVersionKey, before.operationVersionKey);
     expect(after.operationFileKey, before.operationFileKey);
+  });
+
+  test('parses the current-only R2 url and source filename', () {
+    final entity = ModModel.fromJson('42', <String, dynamic>{
+      'id': 42,
+      'name': 'Current example',
+      'version': 'v3',
+      'versions': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'version_id': 'source:315',
+          'version': 'v3',
+          'release_date': '2026-11-30',
+          'files': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'file_id': 'artifact:current',
+              'filename': 'stored-name.zip',
+              'source_filename': 'Original Name.zip',
+              'url':
+                  'https://mods-cdn.sm64cdpy.org/mods/42/current-v1-v3/artifact-sha256-${List<String>.filled(64, 'a').join()}/stored-name.zip',
+              'size_bytes': 4096,
+              'sha256': List<String>.filled(64, 'a').join(),
+              'display_name': 'Main package',
+              'role': 'primary',
+              'recommended': true,
+              'requires_primary': false,
+            },
+          ],
+        },
+      ],
+    });
+
+    final version = entity.versions.single;
+    final file = version.files.single;
+    expect(version.isResolved, isTrue);
+    expect(version.id, 'source:315');
+    expect(version.primaryDownloadUrl, file.downloadUrl);
+    expect(file.downloadUrl, contains('/current-v1-'));
+    expect(file.filename, 'stored-name.zip');
+    expect(file.sourceFilename, 'Original Name.zip');
+    expect(file.sizeBytes, 4096);
+    expect(file.sha256, List<String>.filled(64, 'a').join());
+    expect(entity.downloadUrls, <String>[file.downloadUrl]);
   });
 }

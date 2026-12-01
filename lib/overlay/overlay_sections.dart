@@ -79,6 +79,8 @@ class OverlayModItem {
                   versionLabel: latest.version.version,
                   versionId: file.operationVersionKey,
                   legacyFileKeys: [file.legacyOperationFileKey],
+                  sha256: file.file.sha256,
+                  sizeBytes: file.file.sizeBytes,
                 ),
               )
               .toList(growable: false)
@@ -165,6 +167,8 @@ class OverlayDownloadOption {
     this.versionId = '',
     this.legacyFileKeys = const <String>[],
     this.availableMirrorUrl,
+    this.sha256,
+    this.sizeBytes,
   });
 
   factory OverlayDownloadOption.primary(String url, String versionLabel) =>
@@ -184,6 +188,8 @@ class OverlayDownloadOption {
   final String versionId;
   final List<String> legacyFileKeys;
   final String? availableMirrorUrl;
+  final String? sha256;
+  final int? sizeBytes;
 }
 
 final overlaySectionProvider =

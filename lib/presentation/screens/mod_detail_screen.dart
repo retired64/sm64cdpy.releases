@@ -503,9 +503,8 @@ class _DetailPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
-    decoration: RetroTheme.of(
-      context,
-    ).surfaceDecoration(shadowDx: 2, shadowDy: 2),
+    decoration: RetroTheme.of(context)
+        .surfaceDecoration(shadowDx: 2, shadowDy: 2),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: children,
@@ -753,6 +752,9 @@ class _VersionAccordionState extends State<_VersionAccordion> {
     final retro = RetroTheme.of(context);
     _l10n = AppLocalizations.of(context);
 
+    if (widget.versions.length == 1) {
+      return _buildSingleVersion(retro, widget.versions.first);
+    }
     if (widget.versions.isNotEmpty) {
       return _buildVersionList(retro);
     }
@@ -785,6 +787,24 @@ class _VersionAccordionState extends State<_VersionAccordion> {
             retro: retro,
             label: '${e.key + 1}. ${_extractFilename(e.value)}',
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSingleVersion(RetroTheme retro, ModVersionEntity version) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionTitle(label: _l10n!.detailLatestVersion),
+        const SizedBox(height: 6),
+        _VersionCard(
+          modId: widget.modId,
+          modTitle: widget.modTitle,
+          versionIndex: 0,
+          version: version,
+          initiallyExpanded: true,
+          collapsible: false,
         ),
       ],
     );
@@ -891,9 +911,8 @@ class _VersionAccordionState extends State<_VersionAccordion> {
                   Expanded(
                     child: Text(
                       _l10n!.detailPreviousVersions,
-                      style: RetroTheme.of(
-                        context,
-                      ).heading(size: 17, weight: FontWeight.w800),
+                      style: RetroTheme.of(context)
+                          .heading(size: 17, weight: FontWeight.w800),
                     ),
                   ),
                   IconButton(
@@ -1078,6 +1097,8 @@ class _VersionCardState extends State<_VersionCard> {
                   modTitle: widget.modTitle,
                   filename: visibleEntry.value.value.filename,
                   versionLabel: widget.version.version,
+                  sha256: visibleEntry.value.value.sha256,
+                  sizeBytes: visibleEntry.value.value.sizeBytes,
                   retro: retro,
                 ),
               ),
@@ -1514,6 +1535,8 @@ class _PrimaryDownloadButton extends ConsumerStatefulWidget {
     this.legacyFileKeys = const <String>[],
     this.artifactPresentation,
     this.availableMirrorUrl,
+    this.sha256,
+    this.sizeBytes,
   });
 
   final String url;
@@ -1527,6 +1550,8 @@ class _PrimaryDownloadButton extends ConsumerStatefulWidget {
   final List<String> legacyFileKeys;
   final ModArtifactPresentation? artifactPresentation;
   final String? availableMirrorUrl;
+  final String? sha256;
+  final int? sizeBytes;
 
   @override
   ConsumerState<_PrimaryDownloadButton> createState() =>
@@ -1674,6 +1699,8 @@ class _PrimaryDownloadButtonState extends ConsumerState<_PrimaryDownloadButton>
                 ? widget.modTitle
                 : '${widget.modTitle} · ${widget.versionLabel}',
             identity: _identity,
+            sha256: widget.sha256,
+            sizeBytes: widget.sizeBytes,
           );
       if (!mounted) return;
       if (chain != null) {
