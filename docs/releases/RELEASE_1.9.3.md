@@ -1,9 +1,12 @@
 # SM64CDPY 1.9.3 — preparación de release
 
-Candidata en `main`: **1.9.3+31**. Última release pública comprobada:
-**v1.9.2**, publicada el 2026-11-04 UTC. Esta preparación no crea tag ni publica
-una release; deja el manifiesto y la documentación listos para lanzar el
-workflow manual cuando se autorice.
+> Publicada como **v1.9.3** el 2026-12-01 a las 06:26 UTC. Este documento
+> conserva el contexto de la preparación; la candidata vigente es 1.9.4+32.
+
+Candidata en `main`: **1.9.3+31**. Última release pública comprobada en el
+momento de la preparación: **v1.9.2**, publicada el 2026-11-04 UTC. Esta
+preparación no crea tag ni publica una release; deja el manifiesto y la
+documentación listos para lanzar el workflow manual cuando se autorice.
 
 ## Integración y alcance
 

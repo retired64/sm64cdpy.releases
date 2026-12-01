@@ -1,6 +1,6 @@
 # Arquitectura actual
 
-Revisado para la candidata `1.9.2+30` en `main` el 2026-11-03.
+Revisado para la candidata `1.9.4+32` en `main` el 2026-12-01.
 
 ## Alcance
 

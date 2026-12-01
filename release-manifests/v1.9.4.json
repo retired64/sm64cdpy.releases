@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "version": "1.9.4",
+  "build": 32,
+  "publishedAt": "2026-12-01T00:00:00-08:00",
+  "forceUpdate": false,
+  "locales": {
+    "en": {
+      "title": "Fresh 1,342-mod catalogue from the current R2 generation",
+      "summary": "Version 1.9.4 refreshes the bundled catalogue to the published 1,342-mod current generation, keeps verified downloads and single-version details, and does not change permissions, package or signing.",
+      "highlights": [
+        "Bundle the published `catalog-kotlin/v1` generation: 1,342 current mods and 1,428 managed files.",
+        "Keep the current-only contract, manifest validation, size and SHA-256 verification, and the legacy GitHub fallback.",
+        "Use the canonical `current-v1` R2 artefacts shared with Mods Explorer, so no duplicate `explorer-v1` mod copies are published.",
+        "No new permissions, no forced update, and no change to the package, signing configuration or Android minimum."
+      ],
+      "sections": [
+        {
+          "heading": "Catalogue refresh",
+          "items": [
+            "`assets/db/database_sm64coopdx.json` now matches the immutable R2 catalogue with `catalog_id` `sha256:3c52c414d6897488e81fe62d4126ecf14b2d883f3e15e7770ba29ed18c5b0d53`, `mod_count` 1342 and 1,428 files.",
+            "Remote refresh still reads `catalog-kotlin/v1/latest.json`, validates `current-mods-v1`, the catalogue identity and the declared count, then fetches the immutable JSON by URL.",
+            "If the R2 generation is unavailable or invalid, the legacy GitHub JSON remains the fallback; schema 1 and schema 2 catalogues remain readable.",
+            "The refresh includes updated mod versions such as Map Scaler Improved V1.1 and keeps exactly one version per mod."
+          ]
+        },
+        {
+          "heading": "Downloads and details",
+          "items": [
+            "Expected size and SHA-256 from the catalogue continue to be verified before installation; a mismatch remains a permanent error.",
+            "Current-only catalogues keep the single expanded latest-version card; legacy multi-version catalogues keep their history controls.",
+            "The app continues to reject redirects and unapproved hosts when reading the R2 manifest."
+          ]
+        },
+        {
+          "heading": "Release preparation",
+          "items": [
+            "Candidate 1.9.4+32 keeps the package, signing configuration, Android minimum API 24 and ABI-specific APK names. It does not force an update.",
+            "ABI versionCodes are 321 (arm32), 322 (arm64) and 323 (x86_64), derived as build × 10 + ABI.",
+            "The manifest timestamp is provisional until publication. Preparing this candidate does not publish a tag, GitHub Release, Discord announcement or website update.",
+            "Physical validation of the refreshed catalogue and download flow on a built release APK is still recommended before publishing."
+          ]
+        }
+      ]
+    },
+    "es": {
+      "title": "Catálogo actual de 1.342 mods desde la generación R2 vigente",
+      "summary": "La versión 1.9.4 actualiza el catálogo incluido a la generación current publicada de 1.342 mods, mantiene las descargas verificadas y el detalle de una sola versión, y no cambia permisos, paquete ni firma.",
+      "highlights": [
+        "Incluye la generación publicada en `catalog-kotlin/v1`: 1.342 mods actuales y 1.428 archivos gestionados.",
+        "Mantiene el contrato current-only, la validación del manifiesto, la verificación de tamaño y SHA-256 y el respaldo del JSON legado de GitHub.",
+        "Usa los artefactos canónicos `current-v1` de R2 compartidos con Mods Explorer, sin duplicar copias `explorer-v1`.",
+        "Sin permisos nuevos, sin actualización forzada y sin cambios de paquete, firma ni Android mínimo."
+      ],
+      "sections": [
+        {
+          "heading": "Actualización del catálogo",
+          "items": [
+            "`assets/db/database_sm64coopdx.json` ahora coincide con el catálogo inmutable de R2 con `catalog_id` `sha256:3c52c414d6897488e81fe62d4126ecf14b2d883f3e15e7770ba29ed18c5b0d53`, `mod_count` 1342 y 1.428 archivos.",
+            "La actualización remota sigue leyendo `catalog-kotlin/v1/latest.json`, valida `current-mods-v1`, la identidad del catálogo y la cantidad declarada, y luego descarga el JSON inmutable por su URL.",
+            "Si la generación R2 no está disponible o no es válida, el JSON legado de GitHub sigue siendo el respaldo; los catálogos de esquema 1 y 2 siguen siendo legibles.",
+            "La actualización incluye versiones nuevas como Map Scaler Improved V1.1 y conserva exactamente una versión por mod."
+          ]
+        },
+        {
+          "heading": "Descargas y detalle",
+          "items": [
+            "El tamaño y el SHA-256 esperados del catálogo se siguen verificando antes de instalar; una diferencia sigue siendo un error permanente.",
+            "Los catálogos current-only mantienen una sola tarjeta expandida de última versión; los catálogos antiguos con varias versiones conservan su historial.",
+            "La app sigue rechazando redirecciones y hosts no aprobados al leer el manifiesto R2."
+          ]
+        },
+        {
+          "heading": "Preparación del lanzamiento",
+          "items": [
+            "La candidata 1.9.4+32 mantiene paquete, configuración de firma, Android mínimo API 24 y nombres de APK por ABI. No obliga a actualizar.",
+            "Los versionCodes por ABI son 321 (arm32), 322 (arm64) y 323 (x86_64), calculados como build × 10 + ABI.",
+            "La fecha del manifiesto es provisional hasta publicar. Preparar esta candidata no publica tag, GitHub Release, anuncio Discord ni actualización del sitio.",
+            "Antes de publicar se recomienda validar físicamente el catálogo actualizado y el flujo de descarga en un APK de release."
+          ]
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Catálogo atual de 1.342 mods da geração R2 vigente",
+      "summary": "A versão 1.9.4 atualiza o catálogo incluído para a geração current publicada de 1.342 mods, mantém downloads verificados e o detalhe de uma única versão, e não altera permissões, pacote ou assinatura.",
+      "highlights": [
+        "Inclui a geração publicada em `catalog-kotlin/v1`: 1.342 mods atuais e 1.428 arquivos gerenciados.",
+        "Mantém o contrato current-only, a validação do manifesto, a verificação de tamanho e SHA-256 e o fallback do JSON legado do GitHub.",
+        "Usa os artefatos canônicos `current-v1` do R2 compartilhados com o Mods Explorer, sem duplicar cópias `explorer-v1`.",
+        "Sem permissões novas, sem atualização forçada e sem mudanças no pacote, assinatura ou Android mínimo."
+      ],
+      "sections": [
+        {
+          "heading": "Atualização do catálogo",
+          "items": [
+            "`assets/db/database_sm64coopdx.json` agora corresponde ao catálogo imutável do R2 com `catalog_id` `sha256:3c52c414d6897488e81fe62d4126ecf14b2d883f3e15e7770ba29ed18c5b0d53`, `mod_count` 1342 e 1.428 arquivos.",
+            "A atualização remota continua lendo `catalog-kotlin/v1/latest.json`, valida `current-mods-v1`, a identidade do catálogo e a quantidade declarada, e então baixa o JSON imutável pela URL.",
+            "Se a geração R2 estiver indisponível ou for inválida, o JSON legado do GitHub continua sendo o fallback; catálogos de esquema 1 e 2 continuam legíveis.",
+            "A atualização inclui versões novas como Map Scaler Improved V1.1 e mantém exatamente uma versão por mod."
+          ]
+        },
+        {
+          "heading": "Downloads e detalhes",
+          "items": [
+            "O tamanho e o SHA-256 esperados do catálogo continuam sendo verificados antes de instalar; uma divergência continua sendo um erro permanente.",
+            "Catálogos current-only mantêm um único cartão expandido de versão mais recente; catálogos antigos com várias versões mantêm o histórico.",
+            "O app continua rejeitando redirecionamentos e hosts não aprovados ao ler o manifesto R2."
+          ]
+        },
+        {
+          "heading": "Preparação do lançamento",
+          "items": [
+            "A candidata 1.9.4+32 mantém pacote, configuração de assinatura, Android mínimo API 24 e nomes de APK por ABI. Não força atualização.",
+            "Os versionCodes por ABI são 321 (arm32), 322 (arm64) e 323 (x86_64), calculados como build × 10 + ABI.",
+            "A data do manifesto é provisória até a publicação. Preparar esta candidata não publica tag, GitHub Release, aviso no Discord ou atualização do site.",
+            "Antes de publicar, recomenda-se validar fisicamente o catálogo atualizado e o fluxo de download em um APK de release."
+          ]
+        }
+      ]
+    }
+  }
+}

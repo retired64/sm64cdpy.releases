@@ -1,6 +1,6 @@
 # GitHub Actions y releases
 
-Revisado para la candidata 1.9.3+31 el 2026-11-30.
+Revisado para la candidata 1.9.4+32 el 2026-12-01.
 
 > **Fuente canónica:** la aplicación ya no incluye una pantalla de changelog ni
 > muestra el cuerpo del GitHub Release. Cada lanzamiento tiene un manifiesto
@@ -114,10 +114,10 @@ runner no crea commits. El artifact `flutter-source-sync` permite revisar e
 incorporar el parche de generación/formato cuando el entorno local no dispone
 del SDK completo.
 
-Para probar 1.9.3 después del merge, seleccionar `main` en el workflow manual de testing.
+Para probar 1.9.4 después del merge, seleccionar `main` en el workflow manual de testing.
 Continúan siendo necesarios los secretos de firma existentes. No usar el
 workflow de publicación para obtener una prueba. La candidata actual se
-describe en [releases/RELEASE_1.9.3.md](releases/RELEASE_1.9.3.md).
+describe en [releases/RELEASE_1.9.4.md](releases/RELEASE_1.9.4.md).
 Ver [flujo y validación de temas](CUSTOM_THEMES.md).
 
 ## Release oficial 1.8.3+22
@@ -203,5 +203,20 @@ mods; la app conserva el JSON legado como respaldo.
 Validación local de esta preparación: manifiesto 1.9.3+31, 19 pruebas Python,
 19 pruebas JavaScript aprobadas más 1 omitida por entradas privadas, enlaces
 locales y `git diff --check`. Flutter 3.41.7/Dart 3.11, Gradle, APK y matriz
-física no se ejecutaron aquí. El workflow de testing sobre `main` debe validar el
-commit final antes de lanzar la publicación estable.
+física no se ejecutaron aquí. Publicada como `v1.9.3` el 2026-12-01.
+
+## Preparación 1.9.4+32
+
+`pubspec.yaml` y `release-manifests/v1.9.4.json` son coherentes: build 32 y
+versionCodes por ABI 321/322/323. Es una actualización de catálogo sin cambios
+funcionales en la app. El asset `assets/db/database_sm64coopdx.json` coincide
+con la generación inmutable de R2 `ee20b72b...` con 1.342 mods, 1.428 archivos
+y `catalog_id` `sha256:3c52c414d6897488e81fe62d4126ecf14b2d883f3e15e7770ba29ed18c5b0d53`.
+Todas las URLs apuntan a `mods/*/current-v1-*`; no se incluyen copias
+`explorer-v1`.
+
+El workflow unificado publicó Flutter y Mods Explorer con los mismos binarios en
+el run `46742941499`. La validación local comprueba el manifiesto 1.9.4+32, el
+hash y tamaño del asset, las pruebas Python y los enlaces. Flutter 3.41.7/Dart
+3.11, Gradle, APK y matriz física no se ejecutaron aquí. El workflow de testing
+sobre `main` debe validar el commit final antes de lanzar la publicación estable.

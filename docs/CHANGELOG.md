@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.9.4 — Fresh 1,342-mod current catalogue
+
+### Catalogue
+
+- Replace the bundled `assets/db/database_sm64coopdx.json` with the published R2 generation: 1,342 current mods, 1,428 managed files and `catalog_id` `sha256:3c52c414d6897488e81fe62d4126ecf14b2d883f3e15e7770ba29ed18c5b0d53`.
+- Keep `catalog-kotlin/v1` manifest validation, size and SHA-256 verification, one-version-per-mod detail and the legacy GitHub fallback unchanged.
+- Include updated mod versions such as Map Scaler Improved V1.1.
+- Reuse the canonical `mods/*/current-v1-*` R2 artefacts for Flutter and Mods Explorer; no duplicate `explorer-v1` copies are published.
+
+### Release preparation
+
+- Candidate 1.9.4+32 keeps the package, signing configuration, Android minimum and ABI-specific APK names; it does not force an update.
+- ABI versionCodes are 321 (arm32), 322 (arm64) and 323 (x86_64).
+
 ## 1.9.3 — Current R2 catalogue and verified downloads
 
 ### Catalogue

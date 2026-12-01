@@ -1,6 +1,27 @@
 # Estado y próximos pasos
 
-## Candidata 1.9.3+31 — catálogo R2 actual e integridad
+## Candidata 1.9.4+32 — catálogo actualizado
+
+Actualización de catálogo sin cambios funcionales en la app. El APK incluye la
+generación current publicada en R2 con **1.342 mods**, 1.428 archivos y
+`catalog_id` `sha256:3c52c414d6897488e81fe62d4126ecf14b2d883f3e15e7770ba29ed18c5b0d53`.
+El asset `assets/db/database_sm64coopdx.json` coincide con el JSON inmutable
+`ee20b72b21791de00fe09a4ba86fe02b3189cf6e500718bd05dd1c5fcd10fbd4`
+(4,115,941 bytes). Flutter y Mods Explorer comparten los binarios
+`mods/*/current-v1-*`; no hay copias `explorer-v1`.
+
+Última release pública comprobada: **v1.9.3** (2026-12-01 06:26 UTC). Nueva
+candidata: 1.9.4+32, códigos ABI 321/322/323, sin actualización forzada. Notas
+canónicas EN/ES/PT-BR y alcance en
+[RELEASE_1.9.4](releases/RELEASE_1.9.4.md). No hay tag `v1.9.4` ni publicación
+nueva.
+
+Validación local: manifiesto 1.9.4+32 válido, hash y tamaño del asset
+verificados, conteos y URLs comprobados, pruebas Python y `git diff --check`.
+Flutter 3.41.7/Dart 3.11, Gradle, APK y la matriz física siguen pendientes; el
+SDK local no coincide con el toolchain del proyecto.
+
+## Release 1.9.3+31 — publicada
 
 La candidata integra el catálogo current-only de R2, valida su manifiesto por
 política, identidad y cantidad, verifica tamaño y SHA-256 antes de instalar y
@@ -8,10 +29,10 @@ conserva el JSON legado como respaldo. El APK incluye **1.341 mods actuales** co
 una sola versión por mod; el detalle muestra una única tarjeta de última versión
 y los catálogos antiguos conservan su historial.
 
-Última release pública comprobada: **v1.9.2** (2026-11-04 UTC). Nueva candidata:
-1.9.3+31, códigos ABI 311/312/313, sin actualización forzada. Notas canónicas
-EN/ES/PT-BR y alcance en [RELEASE_1.9.3](releases/RELEASE_1.9.3.md). No hay tag
-`v1.9.3` ni publicación nueva.
+Publicada como **v1.9.3** el 2026-12-01 a las 06:26 UTC, después de v1.9.2
+(2026-11-04). Build 31, códigos ABI 311/312/313, sin actualización forzada.
+Notas canónicas EN/ES/PT-BR y alcance en
+[RELEASE_1.9.3](releases/RELEASE_1.9.3.md).
 
 Validación local: manifiesto 1.9.3+31 válido, 19 pruebas Python aprobadas, 19
 pruebas JavaScript aprobadas más 1 omitida por entradas privadas, enlaces
@@ -64,8 +85,8 @@ hermanos tras guardar. Regresiones añadidas; generación l10n, análisis, tests
 compilación pendientes por ausencia local de Flutter/Dart y Gradle wrapper.
 Prueba física pendiente. Detalles en `docs/GAME_MOD_ACTIVATION.md`.
 
-Revisado para la candidata `1.9.3+31` en `main` el 2026-11-30. La
-`1.9.2+30` es la última release publicada.
+Revisado para la candidata `1.9.4+32` en `main` el 2026-12-01. La
+`1.9.3+31` es la última release publicada.
 
 ## Manga Deluxe — 2026-10-22
 

@@ -1286,3 +1286,19 @@ Registro: [Preparación 1.9.2](releases/RELEASE_1.9.2.md).
 - [ ] Confirmar publishedAt y publicar v1.9.3 solo con autorización.
 
 Registro: [Preparación 1.9.3](releases/RELEASE_1.9.3.md).
+
+## Preparación 1.9.4+32 — 2026-12-01
+
+- [x] Confirmar última release pública v1.9.3 (2026-12-01) y ausencia del tag v1.9.4.
+- [x] Publicar y verificar la generación R2 current con 1.342 mods y 1.428 archivos.
+- [x] Reemplazar `assets/db/database_sm64coopdx.json` por el JSON inmutable `ee20b72b...`.
+- [x] Mantener el contrato current-only, la verificación de tamaño/SHA-256 y el fallback legado.
+- [x] Reutilizar los binarios `current-v1` compartidos con Mods Explorer; sin `explorer-v1`.
+- [x] Alinear pubspec, manifiesto EN/ES/PT-BR, notas, changelog, estado, CI e índices.
+- [x] Mantener firma, paquete, mínimo Android y nombres de APK; códigos ABI 321/322/323.
+- [x] Validar manifiesto, hash/tamaño del asset, pruebas Python y `git diff --check`.
+- [ ] Compilar/generar l10n/analizar/ejecutar Flutter y Kotlin en Testing sobre `main`.
+- [ ] Confirmar matriz física de catálogo actualizado, descarga y fallback.
+- [ ] Confirmar publishedAt y publicar v1.9.4 solo con autorización.
+
+Registro: [Preparación 1.9.4](releases/RELEASE_1.9.4.md).
