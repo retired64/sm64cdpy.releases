@@ -1,6 +1,6 @@
 # GitHub Actions y releases
 
-Revisado para la candidata 1.9.2+30 el 2026-11-03.
+Revisado para la candidata 1.9.3+31 el 2026-11-30.
 
 > **Fuente canónica:** la aplicación ya no incluye una pantalla de changelog ni
 > muestra el cuerpo del GitHub Release. Cada lanzamiento tiene un manifiesto
@@ -114,10 +114,10 @@ runner no crea commits. El artifact `flutter-source-sync` permite revisar e
 incorporar el parche de generación/formato cuando el entorno local no dispone
 del SDK completo.
 
-Para probar 1.9.2 después del merge, seleccionar `main` en el workflow manual de testing.
+Para probar 1.9.3 después del merge, seleccionar `main` en el workflow manual de testing.
 Continúan siendo necesarios los secretos de firma existentes. No usar el
 workflow de publicación para obtener una prueba. La candidata actual se
-describe en [releases/RELEASE_1.9.2.md](releases/RELEASE_1.9.2.md).
+describe en [releases/RELEASE_1.9.3.md](releases/RELEASE_1.9.3.md).
 Ver [flujo y validación de temas](CUSTOM_THEMES.md).
 
 ## Release oficial 1.8.3+22
@@ -130,8 +130,8 @@ Una ejecución manual con `all_abis: true`, o un push `[testing] [all-abis]`, pe
 APKs firmados sin crear tags, releases, avisos Discord o dispatch al sitio.
 El valor por defecto/push permanece en arm64. La publicación oficial sigue
 requiriendo autorización y merge previo a main; las prereleases conservan su
-flujo manual autorizado. La candidata de esta preparación es
-[1.9.2](releases/RELEASE_1.9.2.md); 1.9.1 ya está publicada.
+flujo manual autorizado. La candidata de esta preparación histórica es
+[1.9.2](releases/RELEASE_1.9.2.md), publicada después como v1.9.2.
 
 ## Activación de mods — release 1.8.3
 
@@ -191,3 +191,17 @@ La rama fuente f616663 pasó [Testing #41750366552](https://github.com/retired64
 Ese resultado corresponde al SHA fuente, no al merge/versionado final. Ejecutar
 Testing sobre el nuevo main después de subirlo; este trabajo no ejecuta ni autoriza
 la publicación. Flutter/Dart y android/gradlew no están disponibles localmente.
+
+## Preparación 1.9.3+31
+
+`pubspec.yaml` y `release-manifests/v1.9.3.json` son coherentes: build 31 y
+versionCodes por ABI 311/312/313. El manifiesto EN/ES/PT-BR es ahora una
+compuerta obligatoria: sin él, el workflow de release falla antes de compilar y
+sin fallback genérico. El catálogo incluido es current-only de R2 con 1.341
+mods; la app conserva el JSON legado como respaldo.
+
+Validación local de esta preparación: manifiesto 1.9.3+31, 19 pruebas Python,
+19 pruebas JavaScript aprobadas más 1 omitida por entradas privadas, enlaces
+locales y `git diff --check`. Flutter 3.41.7/Dart 3.11, Gradle, APK y matriz
+física no se ejecutaron aquí. El workflow de testing sobre `main` debe validar el
+commit final antes de lanzar la publicación estable.

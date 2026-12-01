@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.9.3 — Current R2 catalogue and verified downloads
+
+### Catalogue
+
+- Read the current-only R2 catalogue from `catalog-kotlin/v1/latest.json`: validate `current-mods-v1`, catalog identity and declared count, fetch the immutable JSON by URL, and reject redirects or unapproved hosts.
+- Fall back to the legacy GitHub JSON when the R2 generation is unavailable or invalid; schema 1 and schema 2 catalogues remain readable.
+- Bundle 1,341 current mods with one version per mod and managed R2 artefacts.
+- Attempt the remote generation on pull-to-refresh and keep the last known-good copy if the refresh fails.
+
+### Download integrity
+
+- Accept the managed `url` field with `download_url` compatibility and preserve `source_filename` alongside the managed filename.
+- Pass expected size and SHA-256 from the app, manual downloads and the overlay into WorkManager; verify both before installation and treat a mismatch as a permanent error.
+- Keep app/overlay operation identity and source fallback when an artefact fails validation.
+
+### Mod details
+
+- Show a single expanded latest-version card for current-only catalogues; legacy multi-version history remains unchanged.
+- Derive the primary download URL and filename from the recommended file when top-level fields are absent.
+
+### Release preparation
+
+- Candidate 1.9.3+31 keeps the package, signing configuration, Android minimum and ABI-specific APK names; it does not force an update.
+- Live R2 download, refresh, integrity rejection and 404 fallback still need physical validation on a built release APK.
+
 ## 1.9.2 — Candidate: resilient downloads and animated Player
 
 ### Downloads and enriched catalog

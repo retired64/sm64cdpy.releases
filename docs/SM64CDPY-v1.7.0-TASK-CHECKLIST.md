@@ -1271,3 +1271,18 @@ git diff --check validado, Flutter/Kotlin pendientes en CI por falta de SDK.
 
 La referencia CI de la rama fuente no sustituye las comprobaciones del merge.
 Registro: [Preparación 1.9.2](releases/RELEASE_1.9.2.md).
+
+## Preparación 1.9.3+31 — 2026-11-30
+
+- [x] Confirmar última release pública v1.9.2 (2026-11-04) y ausencia del tag v1.9.3.
+- [x] Integrar el catálogo R2 current-only y conservar el JSON legado como fallback.
+- [x] Incluir 1.341 mods actuales con una sola versión y artefactos gestionados.
+- [x] Verificar tamaño y SHA-256 de los artefactos antes de instalar.
+- [x] Alinear pubspec, manifiesto EN/ES/PT-BR, notas, changelog, estado, CI e índices.
+- [x] Mantener firma, paquete, mínimo Android y nombres de APK; códigos ABI 311/312/313.
+- [x] Validar manifiesto y notas: 19 pruebas Python, 19 JS y 1 JS privada omitida; enlaces y espacios correctos.
+- [ ] Compilar/generar l10n/analizar/ejecutar Flutter y Kotlin en Testing sobre `main`.
+- [ ] Confirmar matriz física de R2/legacy, integridad, 404, refresco, paralelismo, cancelación, overlay y detalle.
+- [ ] Confirmar publishedAt y publicar v1.9.3 solo con autorización.
+
+Registro: [Preparación 1.9.3](releases/RELEASE_1.9.3.md).

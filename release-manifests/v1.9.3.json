@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "version": "1.9.3",
+  "build": 31,
+  "publishedAt": "2026-11-30T00:00:00-08:00",
+  "forceUpdate": false,
+  "locales": {
+    "en": {
+      "title": "Current R2 catalogue, verified downloads and a single latest version",
+      "summary": "Version 1.9.3 adds support for the current-only R2 catalogue, bundles 1,341 current mods, verifies managed artefacts by size and SHA-256 before installation, and simplifies details for single-version mods.",
+      "highlights": [
+        "Fetch the current-only R2 catalogue and keep the legacy GitHub JSON as an automatic fallback.",
+        "Validate the R2 generation by selection policy, identity and mod count before accepting it.",
+        "Verify expected size and SHA-256 during download; a mismatch fails instead of installing a corrupted file.",
+        "Show a single latest-version card for current catalogues while preserving version history for older ones.",
+        "Ship the 1,341-mod current catalogue inside the APK for first launch and offline browsing."
+      ],
+      "sections": [
+        {
+          "heading": "Downloads and catalogue",
+          "items": [
+            "The app reads `catalog-kotlin/v1/latest.json`, checks the `current-mods-v1` selection policy, catalog identity and declared count, then fetches the immutable catalogue named by the manifest. Redirects and unapproved hosts are rejected.",
+            "If the R2 generation is unavailable or invalid, the app falls back to the legacy GitHub JSON. Schema 1 and schema 2 catalogues remain readable.",
+            "Pull-to-refresh tries the remote generation before re-reading the local snapshot; a failed refresh keeps the last known-good copy.",
+            "The bundled catalogue now contains 1,341 current-only mods, each with exactly one version and managed R2 artefacts."
+          ]
+        },
+        {
+          "heading": "Download integrity",
+          "items": [
+            "Files accept the managed `url` field while `download_url` stays compatible; the original `source_filename` is preserved alongside the managed filename.",
+            "Expected size and SHA-256 travel from the app, manual downloads and the overlay into WorkManager. The worker verifies both before installation and treats a mismatch as permanent.",
+            "The overlay receives the same integrity metadata, so an operation started from either engine validates the same artefact and keeps its identity."
+          ]
+        },
+        {
+          "heading": "Mod details",
+          "items": [
+            "Current-only catalogues expose exactly one version per mod; the detail screen shows a single expanded latest-version card without history controls.",
+            "Legacy multi-version catalogues keep the existing version list and history behaviour.",
+            "When the catalogue omits top-level download fields, the primary URL and filename are derived from the recommended file."
+          ]
+        },
+        {
+          "heading": "Release preparation",
+          "items": [
+            "Candidate 1.9.3+31 keeps the existing package, signing configuration, Android minimum and ABI-specific APK names. It does not force an update.",
+            "Live R2 download, refresh, integrity rejection and 404 fallback still need physical validation on a built release APK; source-branch checks do not replace that matrix.",
+            "The manifest timestamp is provisional until publication. Preparing this candidate does not publish a tag, GitHub Release, Discord announcement or website update."
+          ]
+        }
+      ]
+    },
+    "es": {
+      "title": "Catálogo R2 actual, descargas verificadas y una sola versión",
+      "summary": "La versión 1.9.3 añade soporte del catálogo R2 current-only, incluye 1.341 mods actuales en el APK, verifica tamaño y SHA-256 de los artefactos antes de instalar y simplifica el detalle de los mods con una sola versión.",
+      "highlights": [
+        "Lee el catálogo R2 current-only y conserva el JSON legado de GitHub como respaldo automático.",
+        "Valida la generación R2 por política, identidad y cantidad de mods antes de aceptarla.",
+        "Comprueba tamaño y SHA-256 durante la descarga; una diferencia falla en lugar de instalar un archivo corrupto.",
+        "Muestra una sola tarjeta de última versión en catálogos actuales y mantiene el historial de los antiguos.",
+        "Incluye el catálogo actual de 1.341 mods dentro del APK para el primer inicio y la navegación sin conexión."
+      ],
+      "sections": [
+        {
+          "heading": "Descargas y catálogo",
+          "items": [
+            "La app lee `catalog-kotlin/v1/latest.json`, comprueba la política `current-mods-v1`, la identidad del catálogo y la cantidad declarada, y luego descarga el catálogo inmutable indicado por el manifiesto. Se rechazan redirecciones y hosts no aprobados.",
+            "Si la generación R2 no está disponible o no es válida, la app usa el JSON legado de GitHub. Los catálogos de esquema 1 y 2 siguen siendo legibles.",
+            "El gesto de actualizar intenta la generación remota antes de releer la copia local; si falla, conserva la última copia válida.",
+            "El catálogo incluido ahora contiene 1.341 mods current-only, cada uno con una sola versión y artefactos gestionados en R2."
+          ]
+        },
+        {
+          "heading": "Integridad de descargas",
+          "items": [
+            "Los archivos aceptan el campo gestionado `url` y mantienen compatibilidad con `download_url`; se conserva el `source_filename` original junto al nombre gestionado.",
+            "El tamaño y el SHA-256 esperados viajan desde la app, la descarga manual y el overlay hasta WorkManager. El worker verifica ambos antes de instalar y trata una diferencia como error permanente.",
+            "El overlay recibe la misma metadata de integridad, así que una operación iniciada desde cualquiera de los dos engines valida el mismo artefacto y conserva su identidad."
+          ]
+        },
+        {
+          "heading": "Detalle del mod",
+          "items": [
+            "Los catálogos current-only exponen exactamente una versión por mod; el detalle muestra una sola tarjeta de última versión expandida, sin controles de historial.",
+            "Los catálogos antiguos con varias versiones conservan la lista y el comportamiento de historial existentes.",
+            "Cuando el catálogo omite los campos de descarga de nivel superior, la URL y el nombre principales se derivan del archivo recomendado."
+          ]
+        },
+        {
+          "heading": "Preparación del lanzamiento",
+          "items": [
+            "La candidata 1.9.3+31 mantiene paquete, configuración de firma, Android mínimo y nombres de APK por ABI. No obliga a actualizar.",
+            "La descarga R2 real, la actualización, el rechazo por integridad y el fallback tras un 404 todavía necesitan validación física sobre un APK de release compilado; las comprobaciones de la rama fuente no sustituyen esa matriz.",
+            "La fecha del manifiesto es provisional hasta publicar. Preparar esta candidata no publica tag, GitHub Release, anuncio Discord ni actualización del sitio."
+          ]
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Catálogo R2 atual, downloads verificados e uma única versão",
+      "summary": "A versão 1.9.3 adiciona suporte ao catálogo R2 current-only, inclui 1.341 mods atuais no APK, verifica tamanho e SHA-256 dos artefatos antes de instalar e simplifica o detalhe dos mods com uma única versão.",
+      "highlights": [
+        "Lê o catálogo R2 current-only e mantém o JSON legado do GitHub como fallback automático.",
+        "Valida a geração R2 por política, identidade e quantidade de mods antes de aceitá-la.",
+        "Confere tamanho e SHA-256 durante o download; uma divergência falha em vez de instalar um arquivo corrompido.",
+        "Mostra um único cartão de versão mais recente em catálogos atuais e mantém o histórico dos antigos.",
+        "Inclui o catálogo atual de 1.341 mods dentro do APK para o primeiro início e a navegação offline."
+      ],
+      "sections": [
+        {
+          "heading": "Downloads e catálogo",
+          "items": [
+            "O app lê `catalog-kotlin/v1/latest.json`, confere a política `current-mods-v1`, a identidade do catálogo e a quantidade declarada, e então baixa o catálogo imutável indicado pelo manifesto. Redirecionamentos e hosts não aprovados são rejeitados.",
+            "Se a geração R2 estiver indisponível ou for inválida, o app usa o JSON legado do GitHub. Catálogos de esquema 1 e 2 continuam legíveis.",
+            "O gesto de atualizar tenta a geração remota antes de reler a cópia local; se falhar, mantém a última cópia válida.",
+            "O catálogo incluído agora contém 1.341 mods current-only, cada um com uma única versão e artefatos gerenciados no R2."
+          ]
+        },
+        {
+          "heading": "Integridade dos downloads",
+          "items": [
+            "Os arquivos aceitam o campo gerenciado `url` e mantêm compatibilidade com `download_url`; o `source_filename` original é preservado junto ao nome gerenciado.",
+            "O tamanho e o SHA-256 esperados vão do app, do download manual e do overlay até o WorkManager. O worker verifica ambos antes de instalar e trata uma divergência como erro permanente.",
+            "O overlay recebe os mesmos metadados de integridade, então uma operação iniciada por qualquer um dos engines valida o mesmo artefato e mantém sua identidade."
+          ]
+        },
+        {
+          "heading": "Detalhes do mod",
+          "items": [
+            "Catálogos current-only expõem exatamente uma versão por mod; o detalhe mostra um único cartão de versão mais recente expandido, sem controles de histórico.",
+            "Catálogos antigos com várias versões mantêm a lista e o comportamento de histórico existentes.",
+            "Quando o catálogo omite os campos de download de nível superior, a URL e o nome principais são derivados do arquivo recomendado."
+          ]
+        },
+        {
+          "heading": "Preparação do lançamento",
+          "items": [
+            "A candidata 1.9.3+31 mantém pacote, configuração de assinatura, Android mínimo e nomes de APK por ABI. Não força atualização.",
+            "O download R2 real, a atualização, a rejeição por integridade e o fallback após um 404 ainda precisam de validação física em um APK de release compilado; as verificações da branch de origem não substituem essa matriz.",
+            "A data do manifesto é provisória até a publicação. Preparar esta candidata não publica tag, GitHub Release, aviso no Discord ou atualização do site."
+          ]
+        }
+      ]
+    }
+  }
+}

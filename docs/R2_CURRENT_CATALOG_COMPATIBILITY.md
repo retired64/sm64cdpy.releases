@@ -1,8 +1,8 @@
 # R2 current-only catalogue compatibility
 
-Status: implementation on branch `feature/r2-current-catalog-compat`, pending
-physical APK validation. This document is the task list used for the change; it
-does not claim a release.
+Status: implementation merged into `main` for 1.9.3; physical APK validation
+pending. This document records the change and the checks that remain. It does
+not claim a published release.
 
 ## Contract
 

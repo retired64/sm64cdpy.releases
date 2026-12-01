@@ -1,5 +1,24 @@
 # Estado y próximos pasos
 
+## Candidata 1.9.3+31 — catálogo R2 actual e integridad
+
+La candidata integra el catálogo current-only de R2, valida su manifiesto por
+política, identidad y cantidad, verifica tamaño y SHA-256 antes de instalar y
+conserva el JSON legado como respaldo. El APK incluye **1.341 mods actuales** con
+una sola versión por mod; el detalle muestra una única tarjeta de última versión
+y los catálogos antiguos conservan su historial.
+
+Última release pública comprobada: **v1.9.2** (2026-11-04 UTC). Nueva candidata:
+1.9.3+31, códigos ABI 311/312/313, sin actualización forzada. Notas canónicas
+EN/ES/PT-BR y alcance en [RELEASE_1.9.3](releases/RELEASE_1.9.3.md). No hay tag
+`v1.9.3` ni publicación nueva.
+
+Validación local: manifiesto 1.9.3+31 válido, 19 pruebas Python aprobadas, 19
+pruebas JavaScript aprobadas más 1 omitida por entradas privadas, enlaces
+locales y `git diff --check` correctos. Flutter 3.41.7/Dart 3.11, Gradle, APK y
+la matriz física siguen pendientes; el SDK local no coincide con el toolchain
+del proyecto. Las secciones siguientes conservan su contexto histórico.
+
 ## Candidata 1.9.2+30 — merge R2 y Jugador
 
 Fusionada la rama `r2-phase6-flutter-fallback` (f616663) sobre `main`
@@ -7,9 +26,10 @@ Fusionada la rama `r2-phase6-flutter-fallback` (f616663) sobre `main`
 fallback, catálogo enriquecido, activación Lua coherente y visor articulado de
 los cinco personajes con corrección de scroll lento y verificación de assets.
 
-Última release pública comprobada: v1.9.1. Nueva candidata: 1.9.2+30, códigos
-ABI 301/302/303, sin actualización forzada. Notas canónicas EN/ES/PT-BR y alcance
-en [RELEASE_1.9.2](releases/RELEASE_1.9.2.md). No hay tag ni publicación nueva.
+Última release pública comprobada en ese momento: v1.9.1. Nueva candidata:
+1.9.2+30, códigos ABI 301/302/303, sin actualización forzada (publicada después
+como v1.9.2). Notas canónicas EN/ES/PT-BR y alcance
+en [RELEASE_1.9.2](releases/RELEASE_1.9.2.md).
 
 La rama de origen tiene CI exitoso en [Testing #41750366552](https://github.com/retired64/sm64cdpy.releases/actions/runs/41750366552).
 No equivale a validar el merge final. Ver registro local de esta preparación y
@@ -44,8 +64,8 @@ hermanos tras guardar. Regresiones añadidas; generación l10n, análisis, tests
 compilación pendientes por ausencia local de Flutter/Dart y Gradle wrapper.
 Prueba física pendiente. Detalles en `docs/GAME_MOD_ACTIVATION.md`.
 
-Revisado para la candidata `1.9.2+30` en `main` el 2026-11-03. La
-`1.9.1+29` es la última release publicada.
+Revisado para la candidata `1.9.3+31` en `main` el 2026-11-30. La
+`1.9.2+30` es la última release publicada.
 
 ## Manga Deluxe — 2026-10-22
 
