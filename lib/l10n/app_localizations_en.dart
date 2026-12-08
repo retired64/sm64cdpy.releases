@@ -2749,7 +2749,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coopPrivacy =>
-      'The room code is a shared secret. Signalling uses the compatible Cloudflare service; game traffic connects directly when possible and uses TURN only when needed.';
+      'The room code is a shared secret. Signalling uses a compatible relay and four public WebTorrent trackers. The code is never sent, but trackers receive your IP address and the room identifier (infoHash). Game traffic connects directly when possible and uses TURN only when needed.';
 
   @override
   String get coopConsentTitle => 'Network privacy';
@@ -2764,11 +2764,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coopConsentIp =>
-      'Your internet address may be visible to your invited friend and to the Google and Cloudflare address-discovery services.';
+      'Your internet address may be visible to your invited friend, to the four public WebTorrent trackers along with the room identifier (infoHash), and to the Google and Cloudflare address-discovery services.';
 
   @override
   String get coopConsentThirdParty =>
-      'Signalling and relay access use a compatible third-party Cloudflare service. Availability and retention are controlled by that service.';
+      'Signalling uses a compatible Cloudflare relay and four third-party public trackers; relayed game traffic uses Cloudflare TURN. Availability and retention are controlled by those services.';
 
   @override
   String get coopConsentAccept => 'I understand and continue';
@@ -2868,6 +2868,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coopRelay => 'Relay';
+
+  @override
+  String get coopRelayOnlyTitle => 'Relay-only route (diagnostic)';
+
+  @override
+  String get coopRelayOnlyDescription =>
+      'Forces TURN relay candidates for testing. Slower and uses relay bandwidth; leave off for normal play.';
 
   @override
   String get coopNoCode => 'Enter a valid eight-character code.';

@@ -5188,6 +5188,18 @@ abstract class AppLocalizations {
   /// **'Relay'**
   String get coopRelay;
 
+  /// No description provided for @coopRelayOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay-only route (diagnostic)'**
+  String get coopRelayOnlyTitle;
+
+  /// No description provided for @coopRelayOnlyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Forces TURN relay candidates for testing. Slower and uses relay bandwidth; leave off for normal play.'**
+  String get coopRelayOnlyDescription;
+
   /// No description provided for @coopNoCode.
   ///
   /// In en, this message translates to:

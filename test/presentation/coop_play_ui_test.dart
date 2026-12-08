@@ -14,6 +14,7 @@ class _Session extends CoopSessionNotifier {
   _Session(this.initial, this.allowed);
   final CoopSessionState initial;
   final bool allowed;
+  bool? lastRelayOnly;
   @override
   CoopSessionState build() => initial;
   @override
@@ -21,6 +22,19 @@ class _Session extends CoopSessionNotifier {
   @override
   Future<CoopBatteryOptimizationState> batteryOptimizationStatus() async =>
       CoopBatteryOptimizationState(supported: true, ignored: allowed);
+  @override
+  Future<bool> networkConsentAccepted() async => true;
+  @override
+  Future<String> generateCode() async => 'ABCD-1234';
+  @override
+  Future<void> start(
+    CoopSessionMode mode,
+    String code, {
+    bool relayOnly = false,
+    List<String> resume = const [],
+  }) async {
+    lastRelayOnly = relayOnly;
+  }
 }
 
 Widget _app(
@@ -172,6 +186,58 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('coop-game-missing')), findsOneWidget);
     expect(find.byKey(const ValueKey('coop-battery-help')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('relay-only diagnostic reaches start', (tester) async {
+    final session = _Session(
+      const CoopSessionState(initialized: true, gameInstalled: true),
+      true,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [coopSessionProvider.overrideWith(() => session)],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: RetroTheme.materialTheme(
+            false,
+            design: AppThemeCatalog.resolve(AppThemeId.mangaDeluxe),
+          ),
+          home: const Scaffold(body: CoopSessionScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scrollable = find
+        .descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final relaySwitch = find.byType(SwitchListTile).first;
+    await tester.scrollUntilVisible(
+      relaySwitch,
+      160,
+      scrollable: scrollable,
+      maxScrolls: 30,
+    );
+    await tester.tap(relaySwitch);
+    await tester.pumpAndSettle();
+    final create = find.byWidgetPredicate(
+      (widget) =>
+          widget is CoopPlayAction && widget.icon == Icons.add_link_rounded,
+    );
+    await tester.scrollUntilVisible(
+      create,
+      160,
+      scrollable: scrollable,
+      maxScrolls: 30,
+    );
+    await tester.tap(create);
+    await tester.pumpAndSettle();
+    expect(session.lastRelayOnly, isTrue);
     expect(tester.takeException(), isNull);
   });
 

@@ -27,6 +27,7 @@ import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -42,7 +43,12 @@ class CoopSessionPlugin : FlutterPlugin, ActivityAware, EventChannel.StreamHandl
         private val CODE = Regex("^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$")
     }
 
-    private data class PendingStart(val mode: String, val code: String, val relayOnly: Boolean)
+    private data class PendingStart(
+        val mode: String,
+        val code: String,
+        val relayOnly: Boolean,
+        val resume: List<String> = emptyList(),
+    )
 
     private lateinit var context: Context
     private lateinit var methods: MethodChannel
@@ -53,6 +59,7 @@ class CoopSessionPlugin : FlutterPlugin, ActivityAware, EventChannel.StreamHandl
     private var sink: EventChannel.EventSink? = null
     private var ready = false
     private var pendingStart: PendingStart? = null
+    private var activeStart: PendingStart? = null
     private var ticker: ScheduledExecutorService? = null
     private var stopRunnable: Runnable? = null
     private var diagnosticTicks = 0
@@ -128,13 +135,20 @@ class CoopSessionPlugin : FlutterPlugin, ActivityAware, EventChannel.StreamHandl
         val mode = call.argument<String>("mode").orEmpty()
         val code = normalizeCode(call.argument<String>("code").orEmpty())
         val relayOnly = call.argument<Boolean>("relayOnly") == true
+        val resume = (call.argument<Any>("resume") as? List<*>)
+            ?.mapNotNull { it as? String }
+            ?.filter { it.length in 1..64 && it.none { ch -> ch.code < 0x20 || ch.code == 0x7f } }
+            ?.take(15)
+            ?: emptyList()
         require(mode == "host" || mode == "join") { "Invalid session mode" }
         require(CODE.matches(code)) { "Invalid room code" }
         val port = bridge.start(mode)
         try {
             resetDiagnostics()
             webView?.setKeepRunning(true)
-            pendingStart = PendingStart(mode, code, relayOnly)
+            val request = PendingStart(mode, code, relayOnly, resume)
+            activeStart = request
+            pendingStart = request
             update(
                 mapOf(
                     "sessionId" to UUID.randomUUID().toString(),
@@ -166,6 +180,7 @@ class CoopSessionPlugin : FlutterPlugin, ActivityAware, EventChannel.StreamHandl
             return snapshot.toMap()
         } catch (error: Exception) {
             pendingStart = null
+            activeStart = null
             webView?.setKeepRunning(false)
             ticker?.shutdownNow()
             ticker = null
@@ -183,12 +198,15 @@ class CoopSessionPlugin : FlutterPlugin, ActivityAware, EventChannel.StreamHandl
             put("mode", request.mode)
             put("code", request.code)
             put("relayOnly", request.relayOnly)
+            put("resume", JSONArray(request.resume))
         }
         evaluate("window.coopEngine.start($json)")
     }
 
     private fun stop(reason: String) {
         if (!bridge.active() && snapshot["phase"] == "idle") return
+        pendingStart = null
+        activeStart = null
         update(mapOf("phase" to "stopping"), refreshNotification = false)
         evaluate("window.coopEngine?.stop(${JSONObject.quote(reason)})")
         stopRunnable?.let(main::removeCallbacks)
@@ -201,6 +219,7 @@ class CoopSessionPlugin : FlutterPlugin, ActivityAware, EventChannel.StreamHandl
         stopRunnable?.let(main::removeCallbacks)
         stopRunnable = null
         pendingStart = null
+        activeStart = null
         webView?.setKeepRunning(false)
         bridge.stop()
         ticker?.shutdownNow()
@@ -222,6 +241,8 @@ class CoopSessionPlugin : FlutterPlugin, ActivityAware, EventChannel.StreamHandl
             update(mapOf("phase" to "failed", "message" to safeMessage))
             return
         }
+        pendingStart = null
+        activeStart = null
         update(mapOf("phase" to "stopping", "message" to safeMessage), refreshNotification = false)
         evaluate("window.coopEngine?.stop()")
         stopRunnable?.let(main::removeCallbacks)
@@ -307,8 +328,22 @@ class CoopSessionPlugin : FlutterPlugin, ActivityAware, EventChannel.StreamHandl
     }
 
     private fun recoverWebView() {
+        val request = activeStart
         val wasActive = bridge.active()
-        destroyWebView(terminateSession = wasActive)
+        if (wasActive && request == null) {
+            destroyWebView(terminateSession = true)
+        } else {
+            destroyWebView(terminateSession = false)
+            if (wasActive && request != null) {
+                // The native UDP bridge and its peer sockets survive a renderer
+                // restart. Reopen the engine with the peers that were already
+                // linked so the game connection window is not lost.
+                pendingStart = request.copy(resume = bridge.peers())
+                update(mapOf("phase" to "reconnecting"))
+            } else {
+                pendingStart = null
+            }
+        }
         activity?.let(::createWebView)
     }
 
@@ -316,6 +351,7 @@ class CoopSessionPlugin : FlutterPlugin, ActivityAware, EventChannel.StreamHandl
         stopRunnable?.let(main::removeCallbacks)
         stopRunnable = null
         pendingStart = null
+        activeStart = null
         webView?.setKeepRunning(false)
         bridge.stop()
         ticker?.shutdownNow()

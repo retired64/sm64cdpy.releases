@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — Coop relay 1.3.2 compatibility
+
+### Play with friends
+
+- Move the signalling base to `https://relay.jehu.cl` (single `RELAY_BASE` constant) and update the WebView CSP without wildcards.
+- Open the relay plus the four public WebTorrent trackers, one WebSocket each, with independent 1 s → 10 s reconnect; announce and answer go to every open socket.
+- Reannounce every 2 s while offers are active and every 15 s otherwise.
+- Add the spare WebRTC link, host deduplication by `fingerprint` + `ice-ufrag`, answer peer validation and a clear no-route error.
+- Add engine/native `resume` so a WebView renderer restart can reopen the connection window while the UDP bridge and game stay alive.
+- Expose the relay-only diagnostic switch in the Play screen.
+- Update privacy and consent copy: the four third-party trackers receive the IP address and room `infoHash`, never the room code.
+
+### Documentation
+
+- Add `COMPATIBILITY-WORKER.md` with the 1.3.2 relay contract, domains, message schema, compatibility matrix and acceptance matrix.
+- Update the Play implementation plan with the new relay, trackers, recovery paths and privacy statement.
+
 ## 1.9.4 — Fresh 1,342-mod current catalogue
 
 ### Catalogue

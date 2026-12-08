@@ -14,7 +14,7 @@ La ruta recomendada mantiene tres piezas independientes:
 
 1. **Pantalla y estado de sesión**, propios de Flutter.
 2. **Motor local Android**, responsable del puente UDP, WebRTC y continuidad en segundo plano.
-3. **Adaptador de señalización**, reemplazable: compatibilidad con el Worker actual o Cloudflare propio.
+3. **Adaptador de señalización**, reemplazable: compatibilidad con `https://relay.jehu.cl` (1.3.2) o un Worker propio.
 
 La primera versión del adaptador reproducirá el contrato compatible observado. Después, el conector propio podrá sustituirlo sin cambiar la pantalla, el puente UDP ni el flujo dentro del juego.
 
@@ -24,13 +24,13 @@ La primera versión del adaptador reproducirá el contrato compatible observado.
 - Estado de sesión centralizado en Riverpod, con revisiones monotónicas para descartar eventos atrasados.
 - Historial local limitado a cuatro códigos, sin duplicados.
 - Motor de compatibilidad aislado en un WebView invisible y persistente, cargado desde assets locales; Flutter nunca ejecuta ni conoce el protocolo.
-- Señalización cifrada compatible mediante el Worker observado, sin enviar códigos ni identificadores de sala a trackers públicos.
+- Señalización cifrada compatible mediante el relay `https://relay.jehu.cl` y los cuatro trackers públicos de WebTorrent del cliente oficial 1.3.2. El código nunca se envía, pero los trackers reciben la IP y el `infoHash` de la sala; el consentimiento lo explica.
 - Puente UDP nativo hacia SM64CoopDX, con puerto 7777, asignación alternativa para invitado, búfer acotado y liberación idempotente.
 - Servicio Android de primer plano con WakeLock y WifiLock activos solo durante una sesión.
 - Detección y apertura directa de `com.maniscat2.sm64coopdx`.
 - WebView mantenido visible para Android solo mientras el puente está activo; fuera de una sesión conserva su ciclo de vida normal.
 - Detención autónoma desde la notificación: el servicio libera sus locks aunque Flutter o su receptor ya no existan.
-- Recuperación coherente: una pérdida del renderer o del Activity termina la sesión y publica un estado terminal; nunca conserva un falso estado conectado.
+- Recuperación coherente: una recreación del renderer/WebView reabre la señalización con los peers del puente UDP vivo; la pérdida del Activity, FlutterEngine o proceso termina la sesión y publica un estado terminal, sin conservar un falso estado conectado.
 - Diagnóstico local con paquetes hacia/desde el juego, demora del puente y disponibilidad de señalización, actualizado una vez por segundo y sin direcciones IP.
 - Normalización Crockford compatible (`I/L → 1`, `O → 0`, `U → V`) en Flutter y en el límite nativo.
 - Acceso opcional y explícito a la exclusión de optimización de batería de Android 6+, con consulta del estado al volver a la aplicación.
@@ -41,6 +41,31 @@ La primera versión del adaptador reproducirá el contrato compatible observado.
 - Los intentos de peer que nunca abren el DataChannel caducan para no consumir los 15 slots del host.
 
 La decisión de mantener WebRTC dentro del WebView local evita incorporar otra biblioteca nativa pesada y conserva el comportamiento del motor observado. UDP, ciclo de vida, notificación y recursos de segundo plano permanecen en Kotlin. El adaptador queda contenido en `assets/coop`, por lo que el futuro Worker propio podrá reemplazar la señalización sin cambiar la pantalla ni el puente del juego.
+
+### Actualización 2026-12-07 — relay 1.3.2, trackers y recuperación
+
+Esta rama actualiza el motor compatible con el método de conexión de Coop Mod Loader 1.3.2. El cambio oficial de 1.3.1 a 1.3.2 es, en la práctica, el host del relay: `https://coop-mod-loader-relay.jehu-cl.workers.dev` pasa a `https://relay.jehu.cl`. El detalle completo está en `COMPATIBILITY-WORKER.md`.
+
+Implementado en `assets/coop` y en el puente Android:
+
+- **Una sola base de relay** en `assets/coop/engine.js` (`RELAY_BASE`). Se usa para `GET /` (credenciales TURN) y para `WSS /room/<hex>`.
+- **Cuatro trackers públicos** además del relay: `tracker.openwebtorrent.com`, `tracker.webtorrent.dev`, `tracker.novage.com.ua/announce` y `tracker.peerweb.site/announce`. Cada uno abre su propio WebSocket, con reconexión independiente de 1 s a 10 s; la caída de uno no afecta a los demás.
+- **`announce` y `answer` a todos los sockets abiertos**, no solo al relay. El contador `trackers` refleja cuántos puntos de encuentro están abiertos (0–5).
+- **CSP cerrada sin comodines** en `assets/coop/index.html`: `https://relay.jehu.cl`, `wss://relay.jehu.cl` y los cuatro orígenes `wss://` de los trackers.
+- **Reanuncio cada 2 s** mientras haya ofertas activas; si no, cada 15 s.
+- **Enlace `spare`** para construir una segunda conexión WebRTC y reemplazar la principal sin cortar el juego.
+- **`resume`**: el motor acepta una lista de peers ya enlazados y reabre su ventana de conexión. `CoopSessionPlugin` conserva el puente UDP si el renderer del WebView muere y vuelve a arrancar el motor con esos peers, en vez de terminar la partida.
+- **Deduplicación del host por `fingerprint` + `ice-ufrag`**, no solo por fingerprint.
+- **Validación del peer en las respuestas** del invitado; una respuesta de otro peer se rechaza y se registra.
+- **Error claro sin ruta**: el invitado muestra “Couldn’t connect to your friend, not even through the relay.” cuando la conexión falla y no hay ruta.
+- **`relayOnly` visible en la pantalla** como opción de diagnóstico; fuerza `iceTransportPolicy: "relay"`.
+- **Privacidad/consentimiento actualizados**: los cuatro trackers de terceros reciben la IP y el `infoHash` de la sala, aunque nunca el código. El relay y los trackers son infraestructura de terceros.
+
+Límites que se mantienen:
+
+- La compatibilidad con la app oficial 1.3.2 exige que ambos usen `https://relay.jehu.cl`; un Worker propio con `PATH_SECRET` sirve para salas entre clientes propios, no para que la app oficial se una.
+- No se persisten claves AES, SDP, credenciales TURN, IPs ni datagramas. El `resume` solo reutiliza IDs de peer que el puente nativo ya conserva; no guarda secretos.
+- La recuperación tras muerte del proceso Android sigue siendo terminal; `resume` cubre la recreación del renderer/WebView con el puente nativo vivo.
 
 ### Compatibilidad no significa dependencia de la APK
 
@@ -80,9 +105,11 @@ Evidencia de detección del juego: `ev_8722141ef671853382f709bf0b6ae16342bff77c6
 
 ### Límites de esa evidencia
 
-El análisis no confirma el código del Worker, su política de retención, límites, registros, disponibilidad ni contrato público. La prueba manual de aproximadamente 20 solicitudes por minuto confirma accesibilidad durante esa prueba, pero no demuestra que ese sea un límite contractual, permanente o igual para WebSocket, creación de salas y credenciales ICE. Antes de depender del endpoint hay que reproducir la prueba, guardar respuesta HTTP, cabeceras de rate limit, ventana temporal y comportamiento al excederla.
+El análisis no confirma el código del Worker, su política de retención, límites, registros, disponibilidad ni contrato público. La prueba manual de aproximadamente 20 solicitudes por minuto confirma accesibilidad durante esa prueba, pero no demuestra que ese sea un límite contractual, permanente o igual para WebSocket, creación de salas y credenciales ICE. Desde esta rama cada `announce` se replica al relay y a cuatro trackers, así que los límites deben medirse por socket y por minuto, no como una sola conexión. Antes de depender del endpoint hay que reproducir la prueba, guardar respuesta HTTP, cabeceras de rate limit, ventana temporal y comportamiento al excederla.
 
 La URL expuesta permite intentar interoperabilidad, pero no ofrece por sí sola garantía de disponibilidad, autorización de uso, compatibilidad futura o capacidad. El cliente debe asumir que el Worker puede cambiar o desaparecer.
+
+La comprobación en vivo del 2026-12-07 contra `https://relay.jehu.cl` confirmó `GET /` con `iceServers` de Cloudflare, `426` para `/room/<hex>` sin upgrade y el anuncio WebSocket con `interval:120`; también se reenviaron oferta y respuesta entre dos clientes de prueba. Es evidencia de accesibilidad y forma del contrato, no de límites, retención o permanencia.
 
 ## Ubicación en la aplicación
 
@@ -228,7 +255,7 @@ La pantalla solo conoce `CoopSessionEngine`. No conoce URLs, Worker, claves TURN
 - servicio de primer plano y notificación;
 - WakeLock y WifiLock limitados a una sesión activa;
 - detección/apertura del juego;
-- finalización coherente si Android destruye el Activity, el FlutterEngine o el renderer; una sesión WebRTC en memoria no se presenta como recuperable después de perder esos procesos.
+- recuperación de la ventana de señalización si Android recrea el renderer/WebView mientras el puente UDP sigue vivo; la muerte del proceso, Activity o FlutterEngine sigue siendo terminal y no se presenta como recuperable.
 
 Mantener transporte y sockets en Android evita depender del ciclo de vida de widgets y reduce pausas cuando Flutter pasa a segundo plano al abrir el juego.
 
@@ -236,7 +263,7 @@ Mantener transporte y sockets en Android evita depender del ciclo de vida de wid
 
 ### Etapa temporal seleccionada — Cliente compatible integrado
 
-La nueva pantalla ejecutará el motor dentro de nuestra aplicación y hablará con el Worker observado. No requerirá instalar ni abrir la aplicación externa. El objetivo de aceptación es interoperabilidad cruzada en ambos sentidos:
+La nueva pantalla ejecutará el motor dentro de nuestra aplicación y hablará con el relay actual `https://relay.jehu.cl` (o con un Worker propio en un modo separado). No requerirá instalar ni abrir la aplicación externa. El objetivo de aceptación es interoperabilidad cruzada en ambos sentidos:
 
 1. Nuestra aplicación crea el código y la aplicación externa se une.
 2. La aplicación externa crea el código y nuestra aplicación se une.
@@ -247,7 +274,8 @@ Inicialmente debe habilitarse solo en builds de prueba hasta confirmar el contra
 Condiciones mínimas:
 
 - activación explícita solo en builds de prueba durante la validación;
-- URL inyectada por configuración, nunca dispersa por la UI ni compilada dentro de widgets;
+- URL definida una sola vez en `assets/coop/engine.js` (`RELAY_BASE`), nunca dispersa por la UI ni compilada dentro de widgets;
+- relay y trackers declarados en una única lista de configuración del motor;
 - interruptor remoto/local para desactivarlo;
 - aviso de que es infraestructura de terceros sin garantía;
 - sin claves, SDP, IP o códigos en logs;
@@ -381,7 +409,9 @@ Los códigos recientes deben poder borrarse individualmente o en conjunto. En di
 - AAD de AES-GCM que incluya versión y tipo de mensaje para evitar confusión entre mensajes.
 - Secretos Cloudflare exclusivamente en backend.
 - Consentimiento claro antes de contactar señalización, STUN o TURN.
+- Los cuatro trackers públicos de WebTorrent reciben la IP y el `infoHash` de la sala; el código y el SDP van cifrados. El texto de privacidad y el consentimiento lo indican explícitamente.
 - Mensajes de error útiles sin revelar internals o datos de red.
+- El host deduplica por `fingerprint` + `ice-ufrag`; el invitado valida que la respuesta venga del peer esperado.
 
 ## Pruebas obligatorias
 
@@ -411,7 +441,15 @@ Los códigos recientes deben poder borrarse individualmente o en conjunto. En di
 - pérdida de señalización después de establecer P2P;
 - cambio Wi-Fi/datos;
 - expiración/renovación de credenciales;
-- incompatibilidad de versión controlada.
+- incompatibilidad de versión controlada;
+- relay + cuatro trackers abiertos; caída de uno sin afectar a los demás;
+- `announce`/`answer` a todos los sockets;
+- reanuncio cada 2 s con ofertas activas y cada 15 s sin ellas;
+- `spare` reemplaza el enlace principal sin cortar el juego;
+- `resume` tras recreación del WebView con el puente nativo vivo;
+- `relayOnly` fuerza TURN y se refleja en la ruta;
+- respuesta de un peer distinto rechazada;
+- error explícito cuando no hay ruta ni por el relay.
 
 ## Criterios de aceptación
 
@@ -421,9 +459,13 @@ Los códigos recientes deben poder borrarse individualmente o en conjunto. En di
 - La sesión continúa al abrir el juego y Android muestra una notificación honesta.
 - Detener libera WebRTC, sockets, servicio y locks aunque se invoque más de una vez.
 - No existen secretos Cloudflare en el APK.
-- La URL de señalización puede cambiar sin modificar widgets ni lógica del juego.
-- Una sala creada en nuestra aplicación acepta a la aplicación compatible y viceversa.
-- Un fallo o rate limit del Worker produce backoff y un error recuperable, nunca un bucle agresivo.
+- La URL de señalización puede cambiar en `RELAY_BASE` y su CSP sin modificar widgets ni lógica del juego.
+- Una sala creada en nuestra aplicación acepta a la aplicación compatible y viceversa usando `https://relay.jehu.cl`.
+- El relay y los cuatro trackers abren sockets independientes; la caída de uno no detiene a los demás.
+- Un fallo o rate limit del relay/tracker produce backoff y un error recuperable, nunca un bucle agresivo.
+- El enlace `spare` y `resume` no interrumpen los datagramas del juego.
+- `relayOnly` es visible como diagnóstico y la ruta mostrada coincide con TURN.
+- El consentimiento menciona que los trackers de terceros reciben IP e `infoHash`.
 - El backend compatible puede desactivarse o reemplazarse sin publicar otra arquitectura de pantalla.
 
 ## Decisiones pendientes antes de implementar código funcional

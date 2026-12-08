@@ -2763,7 +2763,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get coopPrivacy =>
-      'O código da sala é um segredo compartilhado. A sinalização usa o serviço Cloudflare compatível; o tráfego conecta diretamente quando possível e usa TURN quando necessário.';
+      'O código da sala é um segredo compartilhado. A sinalização usa um relay compatível e quatro trackers WebTorrent públicos. O código nunca é enviado, mas os trackers recebem seu endereço IP e o identificador da sala (infoHash). O tráfego do jogo conecta diretamente quando possível e usa TURN quando necessário.';
 
   @override
   String get coopConsentTitle => 'Privacidade da rede';
@@ -2778,11 +2778,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get coopConsentIp =>
-      'Seu endereço de internet pode ficar visível para o amigo convidado e para os serviços de descoberta de endereço do Google e da Cloudflare.';
+      'Seu endereço de internet pode ficar visível para o amigo convidado, para os quatro trackers WebTorrent públicos junto com o identificador da sala (infoHash), e para os serviços de descoberta de endereço do Google e da Cloudflare.';
 
   @override
   String get coopConsentThirdParty =>
-      'A sinalização e o relay usam um serviço compatível da Cloudflare operado por terceiros. A disponibilidade e a retenção dependem desse serviço.';
+      'A sinalização usa um relay compatível da Cloudflare e quatro trackers públicos de terceiros; o tráfego de jogo relayado usa TURN da Cloudflare. A disponibilidade e a retenção dependem desses serviços.';
 
   @override
   String get coopConsentAccept => 'Entendi e quero continuar';
@@ -2883,6 +2883,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get coopRelay => 'Relay';
+
+  @override
+  String get coopRelayOnlyTitle => 'Somente relay (diagnóstico)';
+
+  @override
+  String get coopRelayOnlyDescription =>
+      'Força candidatos TURN para testar redes restritivas. É mais lento e consome banda do relay; deixe desligado para jogar normalmente.';
 
   @override
   String get coopNoCode => 'Digite um código válido de oito caracteres.';
@@ -5911,7 +5918,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get coopPrivacy =>
-      'O código da sala é um segredo compartilhado. A sinalização usa o serviço Cloudflare compatível; o tráfego conecta diretamente quando possível e usa TURN quando necessário.';
+      'O código da sala é um segredo compartilhado. A sinalização usa um relay compatível e quatro trackers WebTorrent públicos. O código nunca é enviado, mas os trackers recebem seu endereço IP e o identificador da sala (infoHash). O tráfego do jogo conecta diretamente quando possível e usa TURN quando necessário.';
 
   @override
   String get coopConsentTitle => 'Privacidade da rede';
@@ -5926,11 +5933,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get coopConsentIp =>
-      'Seu endereço de internet pode ficar visível para o amigo convidado e para os serviços de descoberta de endereço do Google e da Cloudflare.';
+      'Seu endereço de internet pode ficar visível para o amigo convidado, para os quatro trackers WebTorrent públicos junto com o identificador da sala (infoHash), e para os serviços de descoberta de endereço do Google e da Cloudflare.';
 
   @override
   String get coopConsentThirdParty =>
-      'A sinalização e o relay usam um serviço compatível da Cloudflare operado por terceiros. A disponibilidade e a retenção dependem desse serviço.';
+      'A sinalização usa um relay compatível da Cloudflare e quatro trackers públicos de terceiros; o tráfego de jogo relayado usa TURN da Cloudflare. A disponibilidade e a retenção dependem desses serviços.';
 
   @override
   String get coopConsentAccept => 'Entendi e quero continuar';
@@ -6031,6 +6038,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get coopRelay => 'Relay';
+
+  @override
+  String get coopRelayOnlyTitle => 'Somente relay (diagnóstico)';
+
+  @override
+  String get coopRelayOnlyDescription =>
+      'Força candidatos TURN para testar redes restritivas. É mais lento e consome banda do relay; deixe desligado para jogar normalmente.';
 
   @override
   String get coopNoCode => 'Digite um código válido de oito caracteres.';

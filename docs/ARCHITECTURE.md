@@ -1164,3 +1164,27 @@ secundarias. La flecha reutiliza el material del botón de drawer y conserva
 contraste, sombra, inclinación, tooltip y área táctil. Jugador mantiene
 `PopScope`; el descarte sigue usando el mismo diálogo localizado, pero el
 retroceso confirmado pasa por `AppNavigator` y ya no por `maybePop`.
+
+## Relay 1.3.2, trackers y recuperación de Play — 2026-12-07
+
+El motor local de `assets/coop` usa `RELAY_BASE = "https://relay.jehu.cl"` como
+única fuente del relay: `GET /` entrega credenciales TURN y `WSS /room/<hex>`
+es el punto de encuentro. Además del relay abre los cuatro trackers públicos
+de WebTorrent, cada uno con su propio WebSocket y reconexión independiente de
+1 s a 10 s; `announce` y `answer` se envían a todos los sockets abiertos.
+
+La CSP de `assets/coop/index.html` enumera el relay (HTTPS/WSS) y los cuatro
+orígenes de tracker, sin comodines. El motor reanuncia cada 2 s mientras hay
+ofertas activas y cada 15 s en reposo, conserva un enlace `spare` para
+reemplazar el principal sin cortar el juego y acepta `resume` para reabrir la
+ventana cuando el renderer del WebView se recrea. El host deduplica por
+`fingerprint` + `ice-ufrag`; el invitado valida el peer de la respuesta y
+publica un error explícito cuando no hay ruta ni por el relay. `relayOnly` se
+expone como diagnóstico en Play.
+
+El puente `CoopGameBridge` conserva sus sockets UDP si el renderer muere;
+`CoopSessionPlugin` relanza el motor con `bridge.peers()` en vez de terminar la
+partida. La muerte del proceso Android sigue siendo terminal. Los textos de
+privacidad y consentimiento indican que los cuatro trackers de terceros
+reciben la IP y el `infoHash`, nunca el código. Detalle de contrato, dominios y
+matriz de compatibilidad: `COMPATIBILITY-WORKER.md`.

@@ -2785,7 +2785,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get coopPrivacy =>
-      'Le code du salon est un secret partagé. La signalisation utilise le service Cloudflare compatible ; le trafic du jeu passe directement si possible et par TURN seulement si nécessaire.';
+      'Le code du salon est un secret partagé. La signalisation utilise un relais compatible et quatre trackers WebTorrent publics. Le code n’est jamais envoyé, mais les trackers reçoivent votre adresse IP et l’identifiant du salon (infoHash). Le trafic du jeu passe directement si possible et par TURN seulement si nécessaire.';
 
   @override
   String get coopConsentTitle => 'Confidentialité du réseau';
@@ -2800,11 +2800,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get coopConsentIp =>
-      'Votre adresse internet peut être visible par l’ami invité et par les services de découverte d’adresse de Google et Cloudflare.';
+      'Votre adresse internet peut être visible par l’ami invité, par les quatre trackers WebTorrent publics avec l’identifiant du salon (infoHash), et par les services de découverte d’adresse de Google et Cloudflare.';
 
   @override
   String get coopConsentThirdParty =>
-      'La signalisation et l’accès au relais utilisent un service Cloudflare tiers compatible. Sa disponibilité et la conservation des données dépendent de ce service.';
+      'La signalisation utilise un relais Cloudflare compatible et quatre trackers publics tiers ; le trafic de jeu relayé utilise TURN de Cloudflare. Leur disponibilité et la conservation des données dépendent de ces services.';
 
   @override
   String get coopConsentAccept => 'J’ai compris, continuer';
@@ -2905,6 +2905,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get coopRelay => 'Relais';
+
+  @override
+  String get coopRelayOnlyTitle => 'Route relais uniquement (diagnostic)';
+
+  @override
+  String get coopRelayOnlyDescription =>
+      'Force les candidats TURN pour tester les réseaux stricts. Plus lent et consomme la bande passante du relais ; laissez désactivé pour jouer normalement.';
 
   @override
   String get coopNoCode => 'Saisissez un code valide de huit caractères.';

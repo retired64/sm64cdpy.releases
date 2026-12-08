@@ -21,10 +21,12 @@ class CoopSessionService {
     required CoopSessionMode mode,
     required String code,
     bool relayOnly = false,
+    List<String> resume = const [],
   }) => _state('start', {
     'mode': mode.name,
     'code': code,
     'relayOnly': relayOnly,
+    'resume': resume,
   });
 
   Future<CoopSessionState> stop() => _state('stop');

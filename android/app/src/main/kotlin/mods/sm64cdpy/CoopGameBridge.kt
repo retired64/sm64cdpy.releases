@@ -196,6 +196,13 @@ internal class CoopGameBridge(private val listener: Listener) {
     @Synchronized
     fun active(): Boolean = mode != null
 
+    /**
+     * Peers that still have a native link or socket. A WebView renderer restart
+     * uses this list to reopen the signalling window without closing the game.
+     */
+    @Synchronized
+    fun peers(): List<String> = (links.keys + peers.keys).distinct()
+
     @Synchronized
     fun stats(): Stats = Stats(toGame = toGameCount, toPage = toPageCount)
 

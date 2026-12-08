@@ -30,6 +30,7 @@ class _CoopSessionScreenState extends ConsumerState<CoopSessionScreen>
   CoopBatteryOptimizationState? _battery;
   bool _starting = false;
   bool _batteryBusy = false;
+  bool _relayOnly = false;
   bool _sharing = false;
   bool _initialLoadsStarted = false;
 
@@ -147,7 +148,7 @@ class _CoopSessionScreenState extends ConsumerState<CoopSessionScreen>
       final code = await ref.read(coopSessionProvider.notifier).generateCode();
       await ref
           .read(coopSessionProvider.notifier)
-          .start(CoopSessionMode.host, code);
+          .start(CoopSessionMode.host, code, relayOnly: _relayOnly);
     } finally {
       if (mounted) setState(() => _starting = false);
     }
@@ -168,7 +169,7 @@ class _CoopSessionScreenState extends ConsumerState<CoopSessionScreen>
     try {
       await ref
           .read(coopSessionProvider.notifier)
-          .start(CoopSessionMode.join, value);
+          .start(CoopSessionMode.join, value, relayOnly: _relayOnly);
       await _loadRecent();
     } finally {
       if (mounted) setState(() => _starting = false);
@@ -333,6 +334,31 @@ class _CoopSessionScreenState extends ConsumerState<CoopSessionScreen>
           ),
         ],
         const SizedBox(height: 14),
+        _Panel(
+          key: const ValueKey('coop-relay-only'),
+          child: SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            value: _relayOnly,
+            onChanged: enabled
+                ? (value) => setState(() => _relayOnly = value)
+                : null,
+            secondary: Icon(Icons.alt_route_rounded, color: retro.accentText),
+            title: Text(
+              l.coopRelayOnlyTitle,
+              style: coopPlayBody(retro, size: 16, height: 1.3),
+            ),
+            subtitle: Text(
+              l.coopRelayOnlyDescription,
+              style: coopPlayBody(
+                retro,
+                size: 13,
+                height: 1.35,
+                color: retro.inkDim,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
         CoopPlayAction(
           label: l.coopCreate,
           icon: Icons.add_link_rounded,
@@ -465,6 +491,16 @@ class _CoopSessionScreenState extends ConsumerState<CoopSessionScreen>
                   Expanded(child: CoopPlayTitle(label: status, size: 18)),
                 ],
               ),
+              if (_relayOnly) ...[
+                const SizedBox(height: 10),
+                Chip(
+                  avatar: Icon(
+                    Icons.alt_route_rounded,
+                    color: retro.accentText,
+                  ),
+                  label: Text(l.coopRelayOnlyTitle),
+                ),
+              ],
               if (state.mode == CoopSessionMode.host && code.isNotEmpty) ...[
                 const SizedBox(height: 18),
                 Semantics(

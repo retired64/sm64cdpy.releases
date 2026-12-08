@@ -69,12 +69,18 @@ class CoopSessionNotifier extends Notifier<CoopSessionState> {
     CoopSessionMode mode,
     String code, {
     bool relayOnly = false,
+    List<String> resume = const [],
   }) async {
     try {
       _accept(
         await ref
             .read(coopSessionServiceProvider)
-            .start(mode: mode, code: code, relayOnly: relayOnly),
+            .start(
+              mode: mode,
+              code: code,
+              relayOnly: relayOnly,
+              resume: resume,
+            ),
       );
       if (mode == CoopSessionMode.join) {
         await _remember(normalizeCoopCode(code));

@@ -2769,7 +2769,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coopPrivacy =>
-      'Il codice della stanza è un segreto condiviso. La segnalazione usa il servizio Cloudflare compatibile; il traffico di gioco passa direttamente quando possibile e usa TURN solo quando necessario.';
+      'Il codice della stanza è un segreto condiviso. La segnalazione usa un relay compatibile e quattro tracker WebTorrent pubblici. Il codice non viene mai inviato, ma i tracker ricevono il tuo indirizzo IP e l’identificatore della stanza (infoHash). Il traffico di gioco passa direttamente quando possibile e usa TURN solo quando necessario.';
 
   @override
   String get coopConsentTitle => 'Privacy di rete';
@@ -2784,11 +2784,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coopConsentIp =>
-      'Il tuo indirizzo internet può essere visibile all’amico invitato e ai servizi di rilevamento degli indirizzi di Google e Cloudflare.';
+      'Il tuo indirizzo internet può essere visibile all’amico invitato, ai quattro tracker WebTorrent pubblici insieme all’identificatore della stanza (infoHash), e ai servizi di rilevamento degli indirizzi di Google e Cloudflare.';
 
   @override
   String get coopConsentThirdParty =>
-      'Segnalazione e accesso al relay usano un servizio Cloudflare di terze parti compatibile. Disponibilità e conservazione dei dati dipendono da quel servizio.';
+      'La segnalazione usa un relay Cloudflare compatibile e quattro tracker pubblici di terze parti; il traffico di gioco relayato usa TURN di Cloudflare. Disponibilità e conservazione dei dati dipendono da quei servizi.';
 
   @override
   String get coopConsentAccept => 'Ho capito, continua';
@@ -2889,6 +2889,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coopRelay => 'Relay';
+
+  @override
+  String get coopRelayOnlyTitle => 'Solo relay (diagnostica)';
+
+  @override
+  String get coopRelayOnlyDescription =>
+      'Forza i candidati TURN per testare reti restrittive. Più lento e consuma banda del relay; lascia disattivato per giocare normalmente.';
 
   @override
   String get coopNoCode => 'Inserisci un codice valido di otto caratteri.';
